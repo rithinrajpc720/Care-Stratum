@@ -90,9 +90,6 @@
         <p>{{ dept.description|default:"Advanced specialty care."|truncatechars:60 }}</p>
       </div>
     {% empty %}
-      {% for d in "Cardiology,Pediatrics,Neurology,Orthopedics,Radiology,Oncology,Dermatology,ENT"|cut:" "|stringformat:"s"|slice:":" %}
-      {% endfor %}
-      {% for n in "Cardiology|Pediatrics|Neurology|Orthopedics|Radiology|Oncology|Dermatology|ENT"|stringformat:"s"|slice:":" %}{% endfor %}
       <div class="dept-card"><i class="bi bi-heart-pulse"></i><h4>Cardiology</h4><p class="text-muted">Heart & circulatory care.</p></div>
       <div class="dept-card"><i class="bi bi-emoji-smile"></i><h4>Pediatrics</h4><p class="text-muted">Children's health & wellness.</p></div>
       <div class="dept-card"><i class="bi bi-cpu"></i><h4>Neurology</h4><p class="text-muted">Brain, spine & nervous system.</p></div>
