@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard — CareStratum{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Welcome, {{ patient.patient_name }}</h1><div class="sub">{% now "l, F j, Y" %} · Your health hub</div></div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'patient_find_doctors' %}" class="btn btn-primary"><i class="bi bi-search"></i> Find Doctors</a>
+    <a href="{% url 'chatbot_index' %}" class="btn btn-light"><i class="bi bi-robot"></i> AI Assistant</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi blue"><div class="kpi-icon"><i class="bi bi-calendar-event-fill"></i></div><div class="kpi-label">Upcoming Appointments</div><div class="kpi-value" data-countup="{{ kpi.upcoming }}">0</div></div>
+  <div class="kpi"><div class="kpi-icon"><i class="bi bi-check-all"></i></div><div class="kpi-label">Completed</div><div class="kpi-value" data-countup="{{ kpi.completed }}">0</div></div>
+  <div class="kpi amber"><div class="kpi-icon"><i class="bi bi-cash-coin"></i></div><div class="kpi-label">Total Paid</div><div class="kpi-value" data-countup="{{ kpi.total_paid|floatformat:0 }}" data-prefix="₹">₹0</div></div>
+  <div class="kpi purple"><div class="kpi-icon"><i class="bi bi-star-fill"></i></div><div class="kpi-label">Reviews Given</div><div class="kpi-value" data-countup="{{ kpi.reviews }}">0</div></div>
+</div>
+
+<div class="grid-2 mb-3">
+  <div class="card flat" style="padding:18px">
+    <div class="card-header" style="border-bottom:none;padding:6px 0 14px"><h3>Upcoming Appointments</h3></div>
+    <div class="timeline">
+      {% for a in upcoming %}
+      <div class="timeline-item">
+        <div class="time">{{ a.appointment_date|date:"d M, H:i" }}</div>
+        <div class="info"><b>Dr. {{ a.DOCTOR_ID.doctor_name }}</b><div class="meta">{{ a.DOCTOR_ID.department }} · {{ a.DOCTOR_ID.specialization }}</div></div>
+        <span class="badge {{ a.status_badge_class }}">{{ a.status_label }}</span>
+      </div>
+      {% empty %}
+        <div class="empty-state"><i class="bi bi-calendar-x"></i><h3>No upcoming appointments</h3><p><a href="{% url 'patient_find_doctors' %}" class="btn btn-primary btn-sm mt-2">Book Now</a></p></div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card flat" style="padding:18px">
+    <div class="card-header" style="border-bottom:none;padding:6px 0 14px"><h3>Recent EHR</h3></div>
+    {% for r in recent_ehr %}
+      <div class="card flat mb-2" style="padding:14px">
+        <div class="flex-between mb-1"><b>Dr. {{ r.DOCTOR_ID.doctor_name }}</b><span class="text-muted fs-sm">{{ r.created_at|date:"d M Y" }}</span></div>
+        <div class="text-muted fs-sm">{{ r.diagnosis|truncatechars:80 }}</div>
+      </div>
+    {% empty %}
+      <div class="empty-state" style="padding:30px"><i class="bi bi-file-medical"></i><h3>No EHR records</h3><p>EHR appears after consultations are completed.</p></div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card flat" style="padding:18px">
+  <div class="card-header" style="border-bottom:none;padding:6px 0 14px"><h3>Health Tips</h3></div>
+  <div id="tip-rotator" style="display:flex;align-items:center;gap:18px">
+    {% for t in health_tips %}
+    <div class="tip" {% if forloop.first %}style="display:flex"{% else %}style="display:none"{% endif %}>
+      <i class="bi {{ t.icon }}" style="font-size:32px;color:#00796B"></i>
+      <p style="margin:0 0 0 14px">{{ t.tip }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+let i = 0; const tips = document.querySelectorAll('#tip-rotator .tip');
+if (tips.length) setInterval(() => { tips.forEach(t => t.style.display='none'); i = (i+1) % tips.length; tips[i].style.display='flex'; }, 4000);
+</script>
+{% endblock %}

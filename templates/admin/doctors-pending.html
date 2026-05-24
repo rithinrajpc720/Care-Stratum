@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Pending Doctors — CareStratum{% endblock %}
+{% block page_title %}Doctor Approvals{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Doctor Approvals</h1><div class="sub">Review and approve doctor applications</div></div>
+</div>
+
+<div class="filter-tabs">
+  <a href="?status=all"      class="{% if status_filter == 'all' %}active{% endif %}">All <span class="count">{{ counts.all }}</span></a>
+  <a href="?status=pending"  class="{% if status_filter == 'pending' %}active{% endif %}">Pending <span class="count">{{ counts.pending }}</span></a>
+  <a href="?status=approved" class="{% if status_filter == 'approved' %}active{% endif %}">Approved <span class="count">{{ counts.approved }}</span></a>
+  <a href="?status=rejected" class="{% if status_filter == 'rejected' %}active{% endif %}">Rejected <span class="count">{{ counts.rejected }}</span></a>
+</div>
+
+<table class="cs-datatable cs-table" style="width:100%">
+  <thead><tr><th>#</th><th>Doctor</th><th>Department</th><th>Specialization</th><th>Reg. No</th><th>Fee</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for d in doctors %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td><b>Dr. {{ d.doctor_name }}</b><div class="text-muted fs-sm">{{ d.LOGIN_ID.email }}</div></td>
+      <td><span class="badge badge-blue">{{ d.department }}</span></td>
+      <td>{{ d.specialization }}</td>
+      <td>{{ d.registration_number }}</td>
+      <td>₹{{ d.consultation_fee }}</td>
+      <td>
+        {% if d.approval_status == 'approved' %}<span class="badge badge-green">Approved</span>
+        {% elif d.approval_status == 'rejected' %}<span class="badge badge-red">Rejected</span>
+        {% else %}<span class="badge badge-amber">Pending</span>{% endif %}
+      </td>
+      <td>
+        <button class="btn btn-sm btn-light" onclick="viewDoc({{ d.DOCTOR_ID }}, '{{ d.doctor_name|escapejs }}', '{{ d.department|escapejs }}', '{{ d.specialization|escapejs }}', '{{ d.bio|escapejs }}', {{ d.consultation_fee }}, '{{ d.registration_number|escapejs }}', '{{ d.LOGIN_ID.email|escapejs }}', '{{ d.approval_status }}')"><i class="bi bi-eye"></i></button>
+        {% if d.approval_status != 'approved' %}
+          <form method="post" action="{% url 'admin_doctor_approve' d.pk %}" style="display:inline" onsubmit="return confirm('Approve Dr. {{ d.doctor_name|escapejs }}?')">{% csrf_token %}<button class="btn btn-sm btn-primary"><i class="bi bi-check2"></i></button></form>
+        {% endif %}
+        {% if d.approval_status != 'rejected' %}
+          <button class="btn btn-sm btn-danger" onclick="openReject({{ d.pk }}, '{{ d.doctor_name|escapejs }}')"><i class="bi bi-x"></i></button>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="8" class="text-center text-muted" style="padding:40px">No doctors found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div id="docPanel" class="slide-panel">
+  <header><h3 id="dpName">Doctor</h3><button class="close" onclick="closePanel('docPanel')" style="background:none;border:none;font-size:22px">&times;</button></header>
+  <div class="body">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+      <div style="width:64px;height:64px;border-radius:50%;background:#00796B;color:white;font-weight:800;display:grid;place-items:center;font-size:22px;font-family:'Plus Jakarta Sans'" id="dpAvatar">D</div>
+      <div><h3 style="margin:0" id="dpName2">Doctor</h3><div class="text-muted fs-sm" id="dpEmail">—</div></div>
+    </div>
+    <div class="card flat mb-2"><b>Department:</b> <span id="dpDept"></span></div>
+    <div class="card flat mb-2"><b>Specialization:</b> <span id="dpSpec"></span></div>
+    <div class="card flat mb-2"><b>Reg. No:</b> <span id="dpReg"></span></div>
+    <div class="card flat mb-2"><b>Consultation Fee:</b> ₹<span id="dpFee"></span></div>
+    <div class="card flat mb-2"><b>Status:</b> <span id="dpStatus"></span></div>
+    <div class="card flat"><b>Bio:</b><br><span class="text-muted" id="dpBio"></span></div>
+  </div>
+</div>
+
+<div class="cs-modal-backdrop" id="rejectModal">
+  <div class="cs-modal">
+    <div class="cs-modal-header"><h3>Reject Doctor</h3><button class="close" onclick="closeModal('rejectModal')">&times;</button></div>
+    <form method="post" id="rejectForm">
+      {% csrf_token %}
+      <div class="cs-modal-body">
+        <p>Provide a reason for rejecting <b id="rejectName">this doctor</b>:</p>
+        <textarea name="reason" class="form-control" rows="4" required maxlength="255"></textarea>
+      </div>
+      <div class="cs-modal-footer">
+        <button type="button" class="btn btn-light" onclick="closeModal('rejectModal')">Cancel</button>
+        <button class="btn btn-danger" type="submit"><i class="bi bi-x-octagon"></i> Reject</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function viewDoc(id, name, dept, spec, bio, fee, reg, email, status) {
+  document.getElementById('dpName').innerText = 'Dr. ' + name;
+  document.getElementById('dpName2').innerText = 'Dr. ' + name;
+  document.getElementById('dpDept').innerText = dept;
+  document.getElementById('dpSpec').innerText = spec;
+  document.getElementById('dpBio').innerText = bio || '—';
+  document.getElementById('dpFee').innerText = fee;
+  document.getElementById('dpReg').innerText = reg;
+  document.getElementById('dpEmail').innerText = email;
+  document.getElementById('dpAvatar').innerText = name.charAt(0).toUpperCase();
+  document.getElementById('dpStatus').innerHTML = '<span class="badge badge-' + (status==='approved'?'green':status==='rejected'?'red':'amber') + '">' + status + '</span>';
+  openPanel('docPanel');
+}
+function openReject(pk, name) {
+  document.getElementById('rejectName').innerText = 'Dr. ' + name;
+  document.getElementById('rejectForm').action = '/admin-panel/doctors/' + pk + '/reject/';
+  openModal('rejectModal');
+}
+</script>
+{% endblock %}

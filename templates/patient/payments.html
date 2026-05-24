@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Payments — CareStratum{% endblock %}
+{% block page_title %}Payments{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Payments</h1></div>
+
+{% if pending %}
+<div class="banner amber"><i class="bi bi-exclamation-circle-fill"></i> You have <b>{{ pending|length }}</b> pending payment{{ pending|length|pluralize }}.</div>
+<div class="grid-2">
+  {% for p in pending %}
+  <div class="card flat" style="padding:18px;border-left-color:#F59E0B">
+    <div class="flex-between mb-2">
+      <span class="badge badge-amber">PENDING</span>
+      <span class="text-muted fs-sm">Bill BL-{{ p.BILL_ID.BILL_ID|stringformat:"05d" }}</span>
+    </div>
+    <h3>Dr. {{ p.BILL_ID.APPOINTMENT_ID.DOCTOR_ID.doctor_name }}</h3>
+    <p class="text-muted fs-sm">{{ p.BILL_ID.APPOINTMENT_ID.appointment_date|date:"d M Y" }}</p>
+    <table style="width:100%">
+      {% for i in p.BILL_ID.items.all %}<tr><td class="text-muted">{{ i.description }}</td><td class="text-end">₹{{ i.amount }}</td></tr>{% endfor %}
+      <tr><td><b>Total</b></td><td class="text-end"><b style="font-size:18px">₹{{ p.amount }}</b></td></tr>
+    </table>
+    <button class="btn btn-primary btn-block mt-3" onclick="openPay({{ p.pk }}, {{ p.amount }})"><i class="bi bi-credit-card-fill"></i> Pay Now</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<h3 class="mt-4 mb-2">Payment History</h3>
+<table class="cs-datatable cs-table" style="width:100%">
+  <thead><tr><th>Bill ID</th><th>Date</th><th>Doctor</th><th>Amount</th><th>Reference</th><th>Status</th><th>Receipt</th></tr></thead>
+  <tbody>
+  {% for p in history %}
+    <tr>
+      <td>BL-{{ p.BILL_ID.BILL_ID|stringformat:"05d" }}</td>
+      <td>{{ p.payment_date|date:"d M Y" }}</td>
+      <td>Dr. {{ p.BILL_ID.APPOINTMENT_ID.DOCTOR_ID.doctor_name }}</td>
+      <td>₹{{ p.amount }}</td>
+      <td>{{ p.txn_reference }}</td>
+      <td><span class="badge badge-green">Paid</span></td>
+      <td><button class="btn btn-sm btn-light" onclick="viewReceipt('{{ p.payment_date|date:"d M Y" }}', 'Dr. {{ p.BILL_ID.APPOINTMENT_ID.DOCTOR_ID.doctor_name|escapejs }}', {{ p.amount }}, '{{ p.txn_reference }}', 'BL-{{ p.BILL_ID.BILL_ID|stringformat:"05d" }}')"><i class="bi bi-receipt"></i></button></td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="7" class="text-center text-muted" style="padding:40px">No payment history.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<div class="cs-modal-backdrop" id="payModal">
+  <div class="cs-modal">
+    <div class="cs-modal-header"><h3>Confirm Payment</h3><button class="close" onclick="closeModal('payModal')">&times;</button></div>
+    <form method="post" id="payForm">{% csrf_token %}
+      <div class="cs-modal-body text-center">
+        <i class="bi bi-credit-card-2-front-fill" style="font-size:60px;color:#00796B"></i>
+        <h2 class="mt-2">Pay ₹<span id="payAmt">0</span></h2>
+        <p class="text-muted">Demo gateway — click Confirm to simulate payment.</p>
+      </div>
+      <div class="cs-modal-footer">
+        <button type="button" class="btn btn-light" onclick="closeModal('payModal')">Cancel</button>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-shield-check"></i> Confirm Payment</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="cs-modal-backdrop" id="receiptModal">
+  <div class="cs-modal">
+    <div class="cs-modal-header"><h3>Receipt</h3><button class="close" onclick="closeModal('receiptModal')">&times;</button></div>
+    <div class="cs-modal-body" id="receiptBody"></div>
+    <div class="cs-modal-footer">
+      <button class="btn btn-light" onclick="closeModal('receiptModal')">Close</button>
+      <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function openPay(pk, amt) {
+  document.getElementById('payForm').action = '/patient/payments/' + pk + '/pay/';
+  document.getElementById('payAmt').innerText = amt;
+  openModal('payModal');
+}
+function viewReceipt(date, doctor, amt, ref, billId) {
+  document.getElementById('receiptBody').innerHTML =
+    '<div class="print-header"><h1>CareStratum Receipt</h1><p class="meta">{{ patient.patient_name|escapejs }} · ' + date + '</p></div>' +
+    '<div class="card flat"><b>Bill:</b> ' + billId + '<br><b>Doctor:</b> ' + doctor + '<br><b>Reference:</b> ' + ref + '<br><b>Date:</b> ' + date + '<hr><h3 class="text-center">₹' + amt + '</h3><p class="text-center"><span class="badge badge-green">PAID</span></p></div>';
+  openModal('receiptModal');
+}
+</script>
+{% endblock %}

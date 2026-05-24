@@ -1,0 +1,62 @@
+{% load static %}
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo">CS</div>
+    <div>
+      <div class="name">CareStratum</div>
+      {% if session_user_type == 'admin' %}
+        <span class="role-pill role-admin">Admin</span>
+      {% elif session_user_type == 'doctor' %}
+        <span class="role-pill role-doctor">Dr. {{ session_user_name|default:"Doctor"|truncatechars:14 }}</span>
+      {% elif session_user_type == 'patient' %}
+        <span class="role-pill role-patient">Patient</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    {% if session_user_type == 'admin' %}
+      <div class="label">Admin</div>
+      <a href="{% url 'admin_dashboard' %}" class="{% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+      <a href="{% url 'admin_departments' %}" class="{% if request.resolver_match.url_name == 'admin_departments' %}active{% endif %}"><i class="bi bi-building"></i> Departments</a>
+      <a href="{% url 'admin_doctors_pending' %}" class="{% if 'admin_doctors_pending' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-hourglass-split"></i> Pending Doctors</a>
+      <a href="{% url 'admin_doctors_approved' %}" class="{% if 'admin_doctors_approved' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-person-check-fill"></i> Approved Doctors</a>
+      <a href="{% url 'admin_patients' %}" class="{% if request.resolver_match.url_name == 'admin_patients' %}active{% endif %}"><i class="bi bi-people-fill"></i> Patients</a>
+      <a href="{% url 'admin_complaints' %}" class="{% if request.resolver_match.url_name == 'admin_complaints' %}active{% endif %}"><i class="bi bi-exclamation-triangle-fill"></i> Complaints</a>
+      <a href="{% url 'admin_feedback' %}" class="{% if request.resolver_match.url_name == 'admin_feedback' %}active{% endif %}"><i class="bi bi-chat-square-heart-fill"></i> Feedback</a>
+    {% elif session_user_type == 'doctor' %}
+      <div class="label">Doctor</div>
+      <a href="{% url 'doctor_dashboard' %}" class="{% if request.resolver_match.url_name == 'doctor_dashboard' %}active{% endif %}"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+      <a href="{% url 'doctor_profile' %}" class="{% if request.resolver_match.url_name == 'doctor_profile' %}active{% endif %}"><i class="bi bi-person-badge-fill"></i> Profile</a>
+      <a href="{% url 'doctor_schedule' %}" class="{% if 'schedule' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-calendar3"></i> Schedule</a>
+      <a href="{% url 'doctor_appointments' %}" class="{% if 'appointment' in request.resolver_match.url_name and 'doctor' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-clipboard2-pulse-fill"></i> Appointments</a>
+      <a href="{% url 'doctor_ehr' %}" class="{% if 'ehr' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-file-medical-fill"></i> EHR</a>
+      <a href="{% url 'doctor_prescriptions' %}" class="{% if 'prescription' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-prescription2"></i> Prescriptions</a>
+      <a href="{% url 'doctor_billing' %}" class="{% if 'billing' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-receipt-cutoff"></i> Billing</a>
+      <a href="{% url 'doctor_reports' %}" class="{% if 'reports' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-graph-up"></i> Reports</a>
+      <a href="{% url 'doctor_reviews' %}" class="{% if 'reviews' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-star-fill"></i> Reviews</a>
+      <a href="{% url 'chatbot_index' %}" class="{% if 'chatbot' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-robot"></i> AI Assistant</a>
+    {% elif session_user_type == 'patient' %}
+      <div class="label">Patient</div>
+      <a href="{% url 'patient_dashboard' %}" class="{% if request.resolver_match.url_name == 'patient_dashboard' %}active{% endif %}"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+      <a href="{% url 'patient_profile' %}" class="{% if request.resolver_match.url_name == 'patient_profile' %}active{% endif %}"><i class="bi bi-person-circle"></i> Profile</a>
+      <a href="{% url 'patient_find_doctors' %}" class="{% if 'find_doctors' in request.resolver_match.url_name or 'book_appointment' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-search-heart-fill"></i> Find Doctors</a>
+      <a href="{% url 'patient_appointments' %}" class="{% if 'appointment' in request.resolver_match.url_name and 'patient' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-calendar-check-fill"></i> Appointments</a>
+      <a href="{% url 'patient_ehr' %}" class="{% if 'ehr' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-file-medical-fill"></i> EHR</a>
+      <a href="{% url 'patient_prescriptions' %}" class="{% if 'prescription' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-prescription2"></i> Prescriptions</a>
+      <a href="{% url 'patient_payments' %}" class="{% if 'payment' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-credit-card-2-front-fill"></i> Payments</a>
+      <a href="{% url 'patient_reviews' %}" class="{% if 'review' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-star-fill"></i> Reviews</a>
+      <a href="{% url 'patient_complaints' %}" class="{% if 'complaint' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-exclamation-triangle-fill"></i> Complaints</a>
+      <a href="{% url 'patient_feedback' %}" class="{% if 'feedback' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-chat-square-heart-fill"></i> Feedback</a>
+      <a href="{% url 'chatbot_index' %}" class="{% if 'chatbot' in request.resolver_match.url_name %}active{% endif %}"><i class="bi bi-robot"></i> AI Assistant</a>
+    {% endif %}
+    <div style="margin-top:auto"></div>
+    <a href="{% url 'logout' %}" style="margin-top:30px"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    CareStratum &copy; 2025<br>
+    {{ student_name }}<br>
+    {{ enrollment_no }}
+  </div>
+</aside>

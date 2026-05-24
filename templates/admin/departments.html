@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Departments — CareStratum{% endblock %}
+{% block page_title %}Departments{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Department Management</h1><div class="sub">Manage hospital departments</div></div>
+  <button class="btn btn-primary" onclick="openModal('addDeptModal')"><i class="bi bi-plus-lg"></i> Add Department</button>
+</div>
+
+<table class="cs-datatable cs-table" style="width:100%">
+  <thead><tr><th>#</th><th>Name</th><th>Description</th><th>Head Doctor</th><th>Patients</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td><i class="bi {{ r.obj.icon|default:'bi-hospital' }} text-green"></i> <b>{{ r.obj.name }}</b></td>
+      <td class="text-muted">{{ r.obj.description|default:"—"|truncatechars:60 }}</td>
+      <td>{% if r.head %}Dr. {{ r.head.doctor_name }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+      <td>{{ r.patient_count }}</td>
+      <td>
+        <button class="btn btn-sm btn-light" onclick="openEdit({{ r.obj.pk }}, '{{ r.obj.name|escapejs }}', '{{ r.obj.description|escapejs }}', '{{ r.obj.icon|escapejs }}')"><i class="bi bi-pencil"></i></button>
+        <form method="post" action="{% url 'admin_department_delete' r.obj.pk %}" style="display:inline" onsubmit="return confirm('Delete department \'{{ r.obj.name|escapejs }}\'?')">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
+        </form>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="text-center text-muted" style="padding:40px">No departments yet. Click "Add Department" to create one.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<div class="cs-modal-backdrop" id="addDeptModal">
+  <div class="cs-modal">
+    <div class="cs-modal-header"><h3 id="modalTitle">Add Department</h3><button class="close" onclick="closeModal('addDeptModal')">&times;</button></div>
+    <form method="post" id="deptForm" action="{% url 'admin_department_add' %}">
+      {% csrf_token %}
+      <div class="cs-modal-body">
+        <div class="form-group form-floating"><input class="form-control" name="name" id="dn" placeholder=" " required><label>Department Name</label></div>
+        <div class="form-group form-floating"><input class="form-control" name="icon" id="di" placeholder=" " value="bi-hospital"><label>Icon class (e.g. bi-heart-pulse)</label></div>
+        <div class="form-group form-floating"><textarea class="form-control" name="description" id="dd" placeholder=" "></textarea><label>Description</label></div>
+      </div>
+      <div class="cs-modal-footer">
+        <button class="btn btn-light" type="button" onclick="closeModal('addDeptModal')">Cancel</button>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function openEdit(pk, name, desc, icon) {
+  document.getElementById('modalTitle').innerText = 'Edit Department';
+  document.getElementById('dn').value = name;
+  document.getElementById('dd').value = desc;
+  document.getElementById('di').value = icon;
+  document.getElementById('deptForm').action = '/admin-panel/departments/' + pk + '/edit/';
+  openModal('addDeptModal');
+}
+</script>
+{% endblock %}

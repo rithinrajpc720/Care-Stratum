@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Approved Doctors — CareStratum{% endblock %}
+{% block page_title %}Approved Doctors{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Approved Doctors</h1><div class="sub">Active medical professionals</div></div>
+</div>
+<table class="cs-datatable cs-table" style="width:100%">
+  <thead><tr><th>#</th><th>Name</th><th>Department</th><th>Specialization</th><th>Fee</th><th>Rating</th><th>Patients</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for d in doctors %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td><b>Dr. {{ d.doctor_name }}</b><div class="text-muted fs-sm">{{ d.LOGIN_ID.email }}</div></td>
+      <td><span class="badge badge-blue">{{ d.department }}</span></td>
+      <td>{{ d.specialization }}</td>
+      <td>₹{{ d.consultation_fee }}</td>
+      <td><span class="stars">★</span> {{ d.rating|floatformat:1 }}</td>
+      <td>{{ d.appointments.count }}</td>
+      <td>
+        <button class="btn btn-sm btn-light" onclick="viewDoc('{{ d.doctor_name|escapejs }}', '{{ d.department|escapejs }}', '{{ d.specialization|escapejs }}', '{{ d.bio|escapejs }}', '{{ d.LOGIN_ID.email|escapejs }}', {{ d.consultation_fee }}, {{ d.rating }})"><i class="bi bi-eye"></i></button>
+        <form method="post" action="{% url 'admin_doctor_revoke' d.pk %}" style="display:inline" onsubmit="return confirm('Revoke approval for Dr. {{ d.doctor_name|escapejs }}?')">{% csrf_token %}<button class="btn btn-sm btn-danger"><i class="bi bi-x-circle"></i></button></form>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="8" class="text-center text-muted" style="padding:40px">No approved doctors yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<div id="docPanel" class="slide-panel">
+  <header><h3 id="dpName">Doctor</h3><button class="close" onclick="closePanel('docPanel')" style="background:none;border:none;font-size:22px">&times;</button></header>
+  <div class="body" id="dpBody"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function viewDoc(name, dept, spec, bio, email, fee, rating) {
+  document.getElementById('dpName').innerText = 'Dr. ' + name;
+  document.getElementById('dpBody').innerHTML =
+    '<div style="display:flex;align-items:center;gap:14px;margin-bottom:14px"><div style="width:64px;height:64px;border-radius:50%;background:#00796B;color:white;font-weight:800;display:grid;place-items:center;font-size:22px">' + name.charAt(0).toUpperCase() + '</div><div><h3 style="margin:0">Dr. ' + name + '</h3><div class="text-muted fs-sm">' + email + '</div></div></div>' +
+    '<div class="card flat mb-2"><b>Department:</b> ' + dept + '</div>' +
+    '<div class="card flat mb-2"><b>Specialization:</b> ' + spec + '</div>' +
+    '<div class="card flat mb-2"><b>Fee:</b> ₹' + fee + '</div>' +
+    '<div class="card flat mb-2"><b>Rating:</b> ' + rating.toFixed(1) + ' ★</div>' +
+    '<div class="card flat"><b>Bio:</b><br>' + (bio || '—') + '</div>';
+  openPanel('docPanel');
+}
+</script>
+{% endblock %}

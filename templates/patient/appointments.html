@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}My Appointments — CareStratum{% endblock %}
+{% block page_title %}My Appointments{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>My Appointments</h1></div>
+  <a href="{% url 'patient_find_doctors' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Book New</a>
+</div>
+
+<div class="filter-tabs">
+  <a href="?status=all"             class="{% if status_filter == 'all' %}active{% endif %}">All <span class="count">{{ counts.all }}</span></a>
+  <a href="?status=scheduled"       class="{% if status_filter == 'scheduled' %}active{% endif %}">Scheduled <span class="count">{{ counts.scheduled }}</span></a>
+  <a href="?status=in_consultation" class="{% if status_filter == 'in_consultation' %}active{% endif %}">In Consultation <span class="count">{{ counts.in_consultation }}</span></a>
+  <a href="?status=completed"       class="{% if status_filter == 'completed' %}active{% endif %}">Completed <span class="count">{{ counts.completed }}</span></a>
+  <a href="?status=cancelled"       class="{% if status_filter == 'cancelled' %}active{% endif %}">Cancelled <span class="count">{{ counts.cancelled }}</span></a>
+</div>
+
+<div class="grid-2">
+{% for a in appointments %}
+  <div class="card flat" style="padding:18px">
+    <div class="flex-between mb-2">
+      <span class="badge badge-purple">APT-{{ a.APPOINTMENT_ID|stringformat:"05d" }}</span>
+      <span class="badge {{ a.status_badge_class }}">{{ a.status_label }}</span>
+    </div>
+    <h3 style="margin:0 0 6px">Dr. {{ a.DOCTOR_ID.doctor_name }}</h3>
+    <div class="text-muted fs-sm mb-2">{{ a.DOCTOR_ID.department }} · {{ a.DOCTOR_ID.specialization }}</div>
+    <p class="mb-1"><i class="bi bi-calendar3"></i> {{ a.appointment_date|date:"d M Y, H:i" }}</p>
+    <p class="text-muted fs-sm">{{ a.chief_complaint|default:"—" }}</p>
+    <div class="d-flex gap-2 mt-2 flex-wrap">
+      {% if a.status == 'scheduled' %}
+        <button class="btn btn-sm btn-danger" onclick="openCancel({{ a.pk }})"><i class="bi bi-x-circle"></i> Cancel</button>
+      {% endif %}
+      {% if a.status == 'completed' %}
+        {% if a.bill and a.bill.payment.status != 'paid' %}
+          <a class="btn btn-sm btn-amber" href="{% url 'patient_payments' %}"><i class="bi bi-credit-card"></i> Pay ₹{{ a.bill.total_amount }}</a>
+        {% endif %}
+        {% if a.ehr %}<a class="btn btn-sm btn-light" href="{% url 'patient_ehr' %}"><i class="bi bi-file-medical"></i> EHR</a>{% endif %}
+        {% if a.prescription %}<a class="btn btn-sm btn-light" href="{% url 'patient_prescriptions' %}"><i class="bi bi-prescription2"></i> Rx</a>{% endif %}
+        <a class="btn btn-sm btn-primary" href="{% url 'patient_reviews' %}"><i class="bi bi-star"></i> Review</a>
+      {% endif %}
+    </div>
+  </div>
+{% empty %}
+  <div class="empty-state" style="grid-column: span 2"><i class="bi bi-calendar-x"></i><h3>No appointments</h3><p><a href="{% url 'patient_find_doctors' %}" class="btn btn-primary mt-2">Book one now</a></p></div>
+{% endfor %}
+</div>
+
+<div class="cs-modal-backdrop" id="cancelModal">
+  <div class="cs-modal">
+    <div class="cs-modal-header"><h3>Cancel Appointment</h3><button class="close" onclick="closeModal('cancelModal')">&times;</button></div>
+    <form method="post" id="cancelForm">{% csrf_token %}
+      <div class="cs-modal-body">
+        <div class="banner amber"><i class="bi bi-exclamation-triangle-fill"></i> The slot will become available for other patients.</div>
+        <div class="form-group"><label class="form-label">Reason</label>
+          <select class="form-select" name="reason" required>
+            <option value="">— Select —</option>
+            <option>Schedule conflict</option>
+            <option>Found a different doctor</option>
+            <option>No longer needed</option>
+            <option>Personal reasons</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="cs-modal-footer">
+        <button type="button" class="btn btn-light" onclick="closeModal('cancelModal')">Keep</button>
+        <button class="btn btn-danger" type="submit"><i class="bi bi-x-circle"></i> Cancel Appointment</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function openCancel(pk) { document.getElementById('cancelForm').action = '/patient/appointments/' + pk + '/cancel/'; openModal('cancelModal'); }
+</script>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Reports — CareStratum{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Reports</h1><div class="sub">Practice analytics</div></div>
+  <button class="btn btn-light" onclick="window.print()"><i class="bi bi-printer"></i> Print / Export</button>
+</div>
+
+<form method="get" class="card flat mb-3" style="padding:14px;display:flex;gap:10px;align-items:flex-end">
+  <div class="form-group" style="margin:0;flex:1"><label class="form-label">From</label><input type="date" name="start" value="{{ start }}" class="form-control"></div>
+  <div class="form-group" style="margin:0;flex:1"><label class="form-label">To</label><input type="date" name="end" value="{{ end }}" class="form-control"></div>
+  <button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> Apply</button>
+</form>
+
+<div class="grid-2 mb-3">
+  <div class="card flat" style="padding:18px"><h3>Appointments (last 14 days)</h3><canvas id="c1" height="160"></canvas></div>
+  <div class="card flat" style="padding:18px"><h3>Status Breakdown</h3><canvas id="c2" height="160"></canvas></div>
+</div>
+<div class="grid-2">
+  <div class="card flat" style="padding:18px"><h3>Revenue (6 months)</h3><canvas id="c3" height="160"></canvas></div>
+  <div class="card flat" style="padding:18px"><h3>Busiest Days</h3><canvas id="c4" height="160"></canvas></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const tc = () => document.documentElement.getAttribute('data-theme') === 'dark' ? '#8B949E' : '#64748B';
+window.csCharts = {};
+csCharts.c1 = new Chart(document.getElementById('c1'), { type: 'bar', data: { labels: {{ chart_appts.labels|safe }}, datasets:[{ data: {{ chart_appts.data|safe }}, backgroundColor:'#00796B', borderRadius:6 }] }, options: { plugins: { legend: {display:false} }, scales: { x: { ticks: { color: tc() } }, y: { ticks: { color: tc() } } } } });
+csCharts.c2 = new Chart(document.getElementById('c2'), { type: 'doughnut', data: { labels: {{ chart_status.labels|safe }}, datasets:[{ data: {{ chart_status.data|safe }}, backgroundColor:['#1565C0','#EA580C','#00796B','#DC2626'], borderWidth:0 }] }, options: { plugins: { legend: { position: 'bottom', labels: { color: tc() } } }, cutout: '65%' } });
+csCharts.c3 = new Chart(document.getElementById('c3'), { type: 'line', data: { labels: {{ chart_revenue.labels|safe }}, datasets:[{ data: {{ chart_revenue.data|safe }}, borderColor:'#F59E0B', backgroundColor:'rgba(245,158,11,0.18)', fill:true, tension:0.4 }] }, options: { plugins: { legend: {display:false} }, scales: { x: { ticks: { color: tc() } }, y: { ticks: { color: tc() } } } } });
+csCharts.c4 = new Chart(document.getElementById('c4'), { type: 'bar', data: { labels: {{ chart_busiest.labels|safe }}, datasets:[{ data: {{ chart_busiest.data|safe }}, backgroundColor:'#7C3AED', borderRadius:6 }] }, options: { plugins: { legend: {display:false} }, scales: { x: { ticks: { color: tc() } }, y: { ticks: { color: tc() } } } } });
+</script>
+{% endblock %}

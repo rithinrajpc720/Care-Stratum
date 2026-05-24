@@ -1,0 +1,74 @@
+{% extends "base_auth.html" %}
+{% block title %}Patient Registration — CareStratum{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <aside class="auth-side">
+    <div class="brand"><div class="logo">CS</div><div class="name">CareStratum</div></div>
+    <div class="pitch">
+      <h1>Welcome to your<br>digital health journey.</h1>
+      <p>Create a secure patient account to book consultations, access medical records, and manage payments in one place.</p>
+    </div>
+    <div class="footer">CareStratum &copy; 2025 | IGNOU BCA</div>
+  </aside>
+  <main class="auth-form">
+    <div class="auth-card" style="max-width:560px">
+      <h2>Create Patient Account</h2>
+      <p class="sub">Already registered? <a href="{% url 'patient_login' %}">Sign in</a></p>
+
+      {% if form.errors %}<div class="banner red"><i class="bi bi-exclamation-triangle"></i> Please correct the errors below.</div>{% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-row">
+          <div class="form-group form-floating"><input class="form-control" name="full_name" placeholder=" " required maxlength="50" value="{{ form.full_name.value|default_if_none:'' }}"><label>Full Name</label></div>
+          <div class="form-group form-floating"><input class="form-control" name="username" placeholder=" " required maxlength="50" value="{{ form.username.value|default_if_none:'' }}"><label>Username</label></div>
+        </div>
+        <div class="form-group form-floating"><input class="form-control" type="email" name="email" placeholder=" " required value="{{ form.email.value|default_if_none:'' }}"><label>Email Address</label></div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div style="position:relative">
+              <input class="form-control" id="pw" type="password" name="password" required>
+              <button type="button" onclick="togglePassword(this)" style="position:absolute;right:10px;top:8px;background:none;border:none;color:#64748B"><i class="bi bi-eye"></i></button>
+            </div>
+            <div class="pw-strength"><div class="bar" id="pw-bar"></div></div>
+            <div class="pw-label" id="pw-label"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password</label>
+            <div style="position:relative">
+              <input class="form-control" type="password" name="confirm_password" required>
+              <button type="button" onclick="togglePassword(this)" style="position:absolute;right:10px;top:8px;background:none;border:none;color:#64748B"><i class="bi bi-eye"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group form-floating"><input class="form-control" name="phone" placeholder=" " required value="{{ form.phone.value|default_if_none:'' }}"><label>Phone Number</label></div>
+          <div class="form-group form-floating"><input class="form-control" type="date" name="date_of_birth" placeholder=" " value="{{ form.date_of_birth.value|default_if_none:'' }}"><label>Date of Birth</label></div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group form-floating">
+            <select class="form-select" name="blood_group">
+              <option value="">— Select —</option>
+              {% for k,v in form.blood_group.field.choices %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+            </select>
+            <label>Blood Group</label>
+          </div>
+          <div class="form-group form-floating"><input class="form-control" name="emergency_contact_name" placeholder=" " value="{{ form.emergency_contact_name.value|default_if_none:'' }}"><label>Emergency Contact Name</label></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group form-floating"><input class="form-control" name="emergency_contact_phone" placeholder=" " value="{{ form.emergency_contact_phone.value|default_if_none:'' }}"><label>Emergency Contact Phone</label></div>
+          <div class="form-group form-floating"><input class="form-control" name="address" placeholder=" " value="{{ form.address.value|default_if_none:'' }}"><label>Address</label></div>
+        </div>
+
+        <button class="btn btn-primary btn-block" type="submit"><i class="bi bi-person-plus-fill"></i> Create Account</button>
+      </form>
+      <div class="auth-bottom"><a href="{% url 'home' %}">← Back to home</a></div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}<script>bindPasswordStrength('#pw', '#pw-bar', '#pw-label');</script>{% endblock %}

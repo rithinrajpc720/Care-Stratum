@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Reviews — CareStratum{% endblock %}
+{% block page_title %}My Reviews{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Patient Reviews</h1></div>
+
+<div class="grid-2 mb-3">
+  <div class="card flat" style="padding:30px;text-align:center;border-left-color:#F59E0B">
+    <div style="font-size:64px;font-weight:800;font-family:'Plus Jakarta Sans';color:#F59E0B;line-height:1">{{ avg_rating }}</div>
+    <div class="stars" style="font-size:24px;margin:6px 0">{% for i in "12345"|make_list %}{% if forloop.counter <= avg_rating %}★{% else %}<span style="color:#ddd">★</span>{% endif %}{% endfor %}</div>
+    <div class="text-muted">Based on {{ total_reviews }} review{{ total_reviews|pluralize }}</div>
+  </div>
+  <div class="card flat" style="padding:24px">
+    <h3 class="mb-2">Rating Breakdown</h3>
+    {% for stars, count in breakdown.items reversed %}
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <div style="width:40px">{{ stars }} ★</div>
+      <div style="flex:1;height:10px;background:var(--border);border-radius:999px;overflow:hidden"><div style="width:{% for k,v in breakdown_pct.items %}{% if k == stars %}{{ v }}{% endif %}{% endfor %}%;height:100%;background:#F59E0B"></div></div>
+      <div style="width:40px;text-align:right;color:var(--text-muted)">{{ count }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="d-flex gap-2 mb-3">
+  <button class="btn btn-primary btn-sm" onclick="setView('cards')" id="vc">Cards</button>
+  <button class="btn btn-light btn-sm" onclick="setView('table')" id="vt">Table</button>
+</div>
+
+<div id="cards-view" class="grid-2">
+  {% for r in reviews %}
+    <div class="card flat" style="border-left-color:#F59E0B;padding:18px" data-aos="fade-up">
+      <div class="flex-between mb-1">
+        <b>{{ r.PATIENT_ID.patient_name }}</b>
+        <div class="stars">{% for i in "12345"|make_list %}{% if forloop.counter <= r.rating %}★{% else %}<span style="color:#ddd">★</span>{% endif %}{% endfor %}</div>
+      </div>
+      <p class="text-muted">"{{ r.review_text }}"</p>
+      <div class="text-muted fs-sm">{{ r.review_date|date:"d M Y" }}</div>
+    </div>
+  {% empty %}
+    <div class="empty-state" style="grid-column:span 2"><i class="bi bi-chat-quote"></i><h3>No reviews yet</h3></div>
+  {% endfor %}
+</div>
+
+<div id="table-view" class="card flat" style="padding:0;display:none">
+  <table class="cs-table">
+    <thead><tr><th>Patient</th><th>Rating</th><th>Review</th><th>Date</th></tr></thead>
+    <tbody>
+      {% for r in reviews %}<tr><td>{{ r.PATIENT_ID.patient_name }}</td><td>{{ r.rating }} ★</td><td>{{ r.review_text }}</td><td>{{ r.review_date|date:"d M Y" }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function setView(v) {
+  document.getElementById('cards-view').style.display = v === 'cards' ? '' : 'none';
+  document.getElementById('table-view').style.display = v === 'table' ? '' : 'none';
+  document.getElementById('vc').className = 'btn btn-sm ' + (v === 'cards' ? 'btn-primary' : 'btn-light');
+  document.getElementById('vt').className = 'btn btn-sm ' + (v === 'table' ? 'btn-primary' : 'btn-light');
+}
+</script>
+{% endblock %}

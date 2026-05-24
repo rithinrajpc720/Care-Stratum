@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}My EHR — CareStratum{% endblock %}
+{% block page_title %}My EHR{% endblock %}
+{% block content %}
+<div class="page-header"><h1>My Electronic Health Record</h1></div>
+
+<div class="banner green"><i class="bi bi-shield-check"></i> Your records are private and protected. Only you and your treating doctors can view them.</div>
+
+<table class="cs-datatable cs-table" style="width:100%">
+  <thead><tr><th>Date</th><th>Doctor</th><th>Diagnosis</th><th>View Full Record</th></tr></thead>
+  <tbody>
+    {% for r in ehrs %}
+    <tr>
+      <td>{{ r.created_at|date:"d M Y" }}</td>
+      <td>Dr. {{ r.DOCTOR_ID.doctor_name }} <span class="badge badge-blue">{{ r.DOCTOR_ID.department }}</span></td>
+      <td>{{ r.diagnosis|truncatechars:50 }}</td>
+      <td><button class="btn btn-sm btn-primary" onclick="viewEhr('{{ r.created_at|date:"d M Y, H:i" }}', 'Dr. {{ r.DOCTOR_ID.doctor_name|escapejs }}', `{{ r.diagnosis|escapejs }}`, `{{ r.observations|escapejs }}`, `{{ r.lab_results|escapejs }}`, `{{ r.notes|escapejs }}`)"><i class="bi bi-file-earmark-text"></i> View</button></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4" class="text-center text-muted" style="padding:40px"><div class="empty-state"><i class="bi bi-file-medical"></i><h3>No EHR records yet</h3><p>Records appear after consultation completion.</p></div></td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="cs-modal-backdrop" id="ehrModal">
+  <div class="cs-modal lg">
+    <div class="cs-modal-header"><h3>Health Record</h3><button class="close" onclick="closeModal('ehrModal')">&times;</button></div>
+    <div class="cs-modal-body" id="ehrBody"></div>
+    <div class="cs-modal-footer">
+      <button class="btn btn-light" onclick="closeModal('ehrModal')">Close</button>
+      <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function viewEhr(date, doctor, d, o, l, n) {
+  document.getElementById('ehrBody').innerHTML =
+    '<div class="print-header"><h1>CareStratum Clinical Record</h1><p class="meta">{{ patient.patient_name|escapejs }} · ' + date + '</p></div>' +
+    '<p><b>Doctor:</b> ' + doctor + '</p>' +
+    '<div class="card flat mb-2"><b>Diagnosis</b><p>' + d + '</p></div>' +
+    '<div class="card flat mb-2"><b>Observations</b><p>' + (o || '—') + '</p></div>' +
+    '<div class="card flat mb-2"><b>Lab Results</b><p>' + (l || '—') + '</p></div>' +
+    '<div class="card flat"><b>Notes</b><p>' + (n || '—') + '</p></div>';
+  openModal('ehrModal');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Book Appointment — CareStratum{% endblock %}
+{% block page_title %}Book Appointment{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><a href="{% url 'patient_find_doctors' %}" class="btn btn-light btn-sm"><i class="bi bi-arrow-left"></i> Back</a><h1 class="mt-2">Book Appointment</h1></div>
+</div>
+
+{% if doctor %}
+<div class="card flat mb-3" style="padding:24px;display:flex;align-items:center;gap:18px">
+  <div class="doctor-card" style="flex:0 0 auto;border:none;padding:0;display:flex;flex-direction:row;align-items:center;gap:14px">
+    <div class="avatar">{{ doctor.doctor_name|first|upper }}</div>
+    <div>
+      <div class="name">Dr. {{ doctor.doctor_name }}</div>
+      <div class="meta">{{ doctor.department }} · {{ doctor.specialization }}</div>
+      <div class="meta">₹{{ doctor.consultation_fee }} · <span class="stars">★</span> {{ doctor.rating|floatformat:1 }}</div>
+    </div>
+  </div>
+</div>
+
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="doctor_id" value="{{ doctor.pk }}">
+
+  <div class="card flat" style="padding:24px">
+    <h3>Available Time Slots</h3>
+    {% if slots %}
+      <div class="grid-3 mt-3">
+      {% for s in slots %}
+        <label class="card flat" style="padding:14px;cursor:pointer">
+          <input type="radio" name="schedule_id" value="{{ s.SCHEDULE_ID }}" required style="margin-right:8px">
+          <b>{{ s.available_date|date:"d M Y" }}</b><br>
+          <span class="text-muted">{{ s.start_time|time:"H:i" }} – {{ s.end_time|time:"H:i" }}</span>
+        </label>
+      {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state"><i class="bi bi-calendar-x"></i><h3>No available slots</h3><p>This doctor has no open slots right now.</p></div>
+    {% endif %}
+  </div>
+
+  <div class="card flat mt-3" style="padding:24px">
+    <h3>Chief Complaint</h3>
+    <p class="text-muted fs-sm">Describe your reason for visit briefly.</p>
+    <textarea name="chief_complaint" class="form-control" rows="4" placeholder="e.g. Persistent headache for 5 days, mild fever..."></textarea>
+  </div>
+
+  <div class="d-flex justify-content-end gap-2 mt-3">
+    <a class="btn btn-light" href="{% url 'patient_find_doctors' %}">Cancel</a>
+    <button class="btn btn-primary" type="submit"><i class="bi bi-check-circle"></i> Confirm Booking</button>
+  </div>
+</form>
+{% else %}
+<div class="empty-state"><i class="bi bi-search"></i><h3>Select a doctor first</h3><p><a href="{% url 'patient_find_doctors' %}" class="btn btn-primary mt-2">Find Doctors</a></p></div>
+{% endif %}
+{% endblock %}

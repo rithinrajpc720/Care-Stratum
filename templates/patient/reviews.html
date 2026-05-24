@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Reviews — CareStratum{% endblock %}
+{% block page_title %}Reviews{% endblock %}
+{% block content %}
+<div class="page-header"><h1>My Reviews</h1></div>
+
+<div class="filter-tabs">
+  <a href="#write" onclick="tab('write')" class="active" id="t1">Write Review <span class="count">{{ eligible|length }}</span></a>
+  <a href="#mine" onclick="tab('mine')" id="t2">My Reviews <span class="count">{{ my_reviews|length }}</span></a>
+</div>
+
+<div id="write-pane">
+  <div class="grid-2">
+  {% for a in eligible %}
+    <div class="card flat" style="padding:18px">
+      <div class="flex-between"><b>Dr. {{ a.DOCTOR_ID.doctor_name }}</b><span class="text-muted fs-sm">{{ a.appointment_date|date:"d M Y" }}</span></div>
+      <p class="text-muted fs-sm">{{ a.DOCTOR_ID.department }} · {{ a.DOCTOR_ID.specialization }}</p>
+      <button class="btn btn-primary btn-sm" onclick="openWrite({{ a.pk }}, 'Dr. {{ a.DOCTOR_ID.doctor_name|escapejs }}')"><i class="bi bi-star"></i> Write Review</button>
+    </div>
+  {% empty %}
+    <div class="empty-state" style="grid-column: span 2"><i class="bi bi-star"></i><h3>No completed appointments to review</h3></div>
+  {% endfor %}
+  </div>
+</div>
+
+<div id="mine-pane" style="display:none">
+  <div class="grid-2">
+  {% for r in my_reviews %}
+    <div class="card flat" style="padding:18px;border-left-color:#F59E0B">
+      <div class="flex-between"><b>Dr. {{ r.DOCTOR_ID.doctor_name }}</b><div class="stars">{% for i in "12345"|make_list %}{% if forloop.counter <= r.rating %}★{% else %}<span style="color:#ddd">★</span>{% endif %}{% endfor %}</div></div>
+      <p class="text-muted fs-sm">{{ r.review_date|date:"d M Y" }}</p>
+      <p>"{{ r.review_text }}"</p>
+      <button class="btn btn-light btn-sm" onclick="openEdit({{ r.pk }}, {{ r.rating }}, `{{ r.review_text|escapejs }}`)"><i class="bi bi-pencil"></i> Edit</button>
+    </div>
+  {% empty %}
+    <div class="empty-state" style="grid-column: span 2"><i class="bi bi-chat-quote"></i><h3>No reviews yet</h3></div>
+  {% endfor %}
+  </div>
+</div>
+
+<div class="cs-modal-backdrop" id="reviewModal">
+  <div class="cs-modal">
+    <div class="cs-modal-header"><h3 id="rvTitle">Write Review</h3><button class="close" onclick="closeModal('reviewModal')">&times;</button></div>
+    <form method="post" id="rvForm">{% csrf_token %}
+      <div class="cs-modal-body">
+        <div class="text-center">
+          <label class="form-label">Rate your experience</label>
+          <div class="star-input" id="stars">{% for i in "12345"|make_list %}<span data-r="{{ forloop.counter }}">★</span>{% endfor %}</div>
+          <input type="hidden" name="rating" id="rvRating" required>
+        </div>
+        <div class="form-group mt-3"><label class="form-label">Review <span class="text-muted fs-sm" id="cc">0/255</span></label>
+          <textarea class="form-control" name="review_text" id="rvText" rows="4" maxlength="255" required oninput="document.getElementById('cc').innerText = this.value.length + '/255'"></textarea>
+        </div>
+      </div>
+      <div class="cs-modal-footer">
+        <button type="button" class="btn btn-light" onclick="closeModal('reviewModal')">Cancel</button>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-send"></i> Submit</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function tab(t) {
+  document.getElementById('write-pane').style.display = t === 'write' ? '' : 'none';
+  document.getElementById('mine-pane').style.display = t === 'mine' ? '' : 'none';
+  document.getElementById('t1').className = t === 'write' ? 'active' : '';
+  document.getElementById('t2').className = t === 'mine' ? 'active' : '';
+}
+bindStarRating('#stars', '#rvRating');
+function openWrite(apptId, name) {
+  document.getElementById('rvTitle').innerText = 'Review ' + name;
+  document.getElementById('rvText').value = '';
+  document.getElementById('rvRating').value = '';
+  document.querySelectorAll('#stars span').forEach(s => s.classList.remove('active'));
+  document.getElementById('rvForm').action = '/patient/reviews/add/' + apptId + '/';
+  openModal('reviewModal');
+}
+function openEdit(reviewId, rating, text) {
+  document.getElementById('rvTitle').innerText = 'Edit Review';
+  document.getElementById('rvText').value = text;
+  document.getElementById('rvRating').value = rating;
+  document.querySelectorAll('#stars span').forEach((s,i) => s.classList.toggle('active', i < rating));
+  document.getElementById('rvForm').action = '/patient/reviews/edit/' + reviewId + '/';
+  openModal('reviewModal');
+}
+</script>
+{% endblock %}

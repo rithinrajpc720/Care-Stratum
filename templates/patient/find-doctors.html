@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Find Doctors — CareStratum{% endblock %}
+{% block page_title %}Find Doctors{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Find a Doctor</h1></div>
+
+<form method="get" class="card flat mb-3" style="padding:14px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;align-items:flex-end;position:sticky;top:64px;z-index:50">
+  <div><label class="form-label">Search</label><input class="form-control" name="q" value="{{ q }}" placeholder="Doctor name or specialization"></div>
+  <div><label class="form-label">Department</label>
+    <select class="form-select" name="department">
+      <option value="">All</option>
+      {% for d in departments %}<option value="{{ d.name }}" {% if d.name == department %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div><label class="form-label">Max Fee (₹)</label><input class="form-control" type="number" name="fee_max" value="{{ fee_max }}" placeholder="2000"></div>
+  <div><label class="form-label">Sort by</label>
+    <select class="form-select" name="sort">
+      <option value="-rating" {% if sort == '-rating' %}selected{% endif %}>Highest Rated</option>
+      <option value="consultation_fee" {% if sort == 'consultation_fee' %}selected{% endif %}>Fee: Low → High</option>
+      <option value="-consultation_fee" {% if sort == '-consultation_fee' %}selected{% endif %}>Fee: High → Low</option>
+      <option value="doctor_name" {% if sort == 'doctor_name' %}selected{% endif %}>Name (A–Z)</option>
+    </select>
+  </div>
+  <button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i></button>
+</form>
+
+<div class="grid-3">
+  {% for item in doctor_list %}
+    <div class="doctor-card" data-aos="fade-up">
+      <div class="d-flex gap-3 align-items-center">
+        <div class="avatar">{{ item.doc.doctor_name|first|upper }}</div>
+        <div>
+          <div class="name">Dr. {{ item.doc.doctor_name }}</div>
+          <div class="meta"><span class="badge badge-blue">{{ item.doc.department }}</span></div>
+          <div class="meta">{{ item.doc.specialization }}</div>
+        </div>
+      </div>
+      <div class="flex-between">
+        <div class="stars" style="font-size:14px">{% for i in "12345"|make_list %}{% if forloop.counter <= item.doc.rating %}★{% else %}<span style="color:#ddd">★</span>{% endif %}{% endfor %} <span class="text-muted">{{ item.doc.rating|floatformat:1 }}</span></div>
+        <div><b>₹{{ item.doc.consultation_fee }}</b></div>
+      </div>
+      <p class="meta" style="min-height:38px">{{ item.doc.bio|default:"Experienced specialist."|truncatechars:80 }}</p>
+      <div class="flex-between">
+        {% if item.available_today %}<span class="available-dot">Available today</span>{% else %}<span class="text-muted fs-sm">Check schedule</span>{% endif %}
+        <a href="{% url 'patient_book_appointment' %}?doctor={{ item.doc.pk }}" class="btn btn-primary btn-sm"><i class="bi bi-calendar-plus"></i> Book</a>
+      </div>
+    </div>
+  {% empty %}
+    <div class="empty-state" style="grid-column: span 3"><i class="bi bi-search"></i><h3>No doctors match your filters</h3><p>Try adjusting the filters or clearing them.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

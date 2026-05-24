@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Patients — CareStratum{% endblock %}
+{% block page_title %}Registered Patients{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Registered Patients</h1><div class="sub">Total: {{ patients|length }}</div></div>
+</div>
+<table class="cs-datatable cs-table" style="width:100%">
+  <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Blood Group</th><th>Joined</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for p in patients %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td><b>{{ p.patient_name }}</b></td>
+      <td class="text-muted">{{ p.LOGIN_ID.email }}</td>
+      <td>{{ p.phone }}</td>
+      <td>{% if p.blood_group %}<span class="badge badge-red">{{ p.blood_group }}</span>{% else %}—{% endif %}</td>
+      <td>{{ p.created_at|date:"d M Y" }}</td>
+      <td>
+        <button class="btn btn-sm btn-light" onclick="viewPatient('{{ p.patient_name|escapejs }}', '{{ p.LOGIN_ID.email|escapejs }}', '{{ p.phone }}', '{{ p.blood_group|escapejs }}', '{{ p.emergency_contact_name|escapejs }}', '{{ p.emergency_contact_phone|escapejs }}', '{{ p.address|escapejs }}', '{{ p.date_of_birth|date:"d M Y" }}')"><i class="bi bi-eye"></i></button>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="7" class="text-center text-muted" style="padding:40px">No patients registered yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<div id="pPanel" class="slide-panel">
+  <header><h3 id="ppName">Patient</h3><button class="close" onclick="closePanel('pPanel')" style="background:none;border:none;font-size:22px">&times;</button></header>
+  <div class="body" id="ppBody"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function viewPatient(name, email, phone, bg, ecn, ecp, addr, dob) {
+  document.getElementById('ppName').innerText = name;
+  document.getElementById('ppBody').innerHTML =
+    '<div style="display:flex;align-items:center;gap:14px;margin-bottom:14px"><div style="width:64px;height:64px;border-radius:50%;background:#1565C0;color:white;font-weight:800;display:grid;place-items:center;font-size:22px">' + name.charAt(0).toUpperCase() + '</div><div><h3 style="margin:0">' + name + '</h3><div class="text-muted fs-sm">' + email + '</div></div></div>' +
+    '<div class="card flat mb-2"><b>Phone:</b> ' + phone + '</div>' +
+    '<div class="card flat mb-2"><b>Date of Birth:</b> ' + (dob || '—') + '</div>' +
+    '<div class="card flat mb-2"><b>Blood Group:</b> ' + (bg || '—') + '</div>' +
+    '<div class="card flat mb-2"><b>Emergency Contact:</b> ' + (ecn || '—') + ' (' + (ecp || '—') + ')</div>' +
+    '<div class="card flat"><b>Address:</b><br>' + (addr || '—') + '</div>';
+  openPanel('pPanel');
+}
+</script>
+{% endblock %}

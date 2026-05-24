@@ -1,0 +1,73 @@
+{% extends "base_auth.html" %}
+{% block title %}Doctor Registration — CareStratum{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <aside class="auth-side">
+    <div class="brand"><div class="logo">CS</div><div class="name">CareStratum</div></div>
+    <div class="pitch">
+      <h1>Practice without paperwork.</h1>
+      <p>Join CareStratum to manage appointments, write digital prescriptions, and grow your practice.</p>
+    </div>
+    <div class="footer">CareStratum &copy; 2025 | IGNOU BCA</div>
+  </aside>
+  <main class="auth-form">
+    <div class="auth-card" style="max-width:680px">
+      <h2>Doctor Registration</h2>
+      <p class="sub">Already approved? <a href="{% url 'doctor_login' %}">Sign in</a></p>
+
+      <div class="banner amber">
+        <i class="bi bi-shield-exclamation"></i>
+        <span><b>Approval Notice:</b> Your account will be verified by an administrator before activation. You'll be notified by email.</span>
+      </div>
+
+      {% if form.errors %}<div class="banner red"><i class="bi bi-exclamation-triangle"></i> Please correct the errors below.</div>{% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="grid-2">
+          <div>
+            <h4 class="mb-2">Personal Info</h4>
+            <div class="form-group form-floating"><input class="form-control" name="full_name" placeholder=" " required maxlength="50" value="{{ form.full_name.value|default_if_none:'' }}"><label>Full Name</label></div>
+            <div class="form-group form-floating"><input class="form-control" name="username" placeholder=" " required maxlength="50" value="{{ form.username.value|default_if_none:'' }}"><label>Username</label></div>
+            <div class="form-group form-floating"><input class="form-control" type="email" name="email" placeholder=" " required value="{{ form.email.value|default_if_none:'' }}"><label>Email Address</label></div>
+            <div class="form-group form-floating"><input class="form-control" name="phone" placeholder=" " required value="{{ form.phone.value|default_if_none:'' }}"><label>Phone</label></div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <input class="form-control" id="pw" type="password" name="password" required>
+              <div class="pw-strength"><div class="bar" id="pw-bar"></div></div>
+              <div class="pw-label" id="pw-label"></div>
+            </div>
+            <div class="form-group form-floating"><input class="form-control" type="password" name="confirm_password" placeholder=" " required><label>Confirm Password</label></div>
+          </div>
+          <div>
+            <h4 class="mb-2">Professional Info</h4>
+            <div class="form-group form-floating">
+              <input class="form-control" name="department" list="dept-list" placeholder=" " required value="{{ form.department.value|default_if_none:'' }}">
+              <label>Department</label>
+              <datalist id="dept-list">
+                {% for d in departments %}<option value="{{ d.name }}">{% endfor %}
+              </datalist>
+            </div>
+            <div class="form-group form-floating"><input class="form-control" name="specialization" placeholder=" " required value="{{ form.specialization.value|default_if_none:'' }}"><label>Specialization</label></div>
+            <div class="form-group form-floating"><input class="form-control" name="registration_number" placeholder=" " required value="{{ form.registration_number.value|default_if_none:'' }}"><label>Medical Registration No.</label></div>
+            <div class="form-group">
+              <label class="form-label">Consultation Fee</label>
+              <div style="position:relative">
+                <span style="position:absolute;left:14px;top:11px;color:var(--text-muted)">₹</span>
+                <input class="form-control" type="number" name="consultation_fee" min="0" required style="padding-left:30px" value="{{ form.consultation_fee.value|default:500 }}">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Bio <span id="bio-count" class="text-muted fs-sm">0/200</span></label>
+              <textarea class="form-control" rows="4" name="bio" maxlength="200" oninput="document.getElementById('bio-count').innerText = this.value.length + '/200'">{{ form.bio.value|default_if_none:'' }}</textarea>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit"><i class="bi bi-shield-check"></i> Submit for Approval</button>
+      </form>
+      <div class="auth-bottom"><a href="{% url 'home' %}">← Back to home</a></div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}<script>bindPasswordStrength('#pw', '#pw-bar', '#pw-label');</script>{% endblock %}

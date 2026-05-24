@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Prescriptions — CareStratum{% endblock %}
+{% block page_title %}Digital Prescriptions{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Digital Prescriptions</h1><div class="sub">{{ prescriptions|length }} prescriptions issued</div></div>
+  {% if eligible_appts %}
+  <button class="btn btn-primary" onclick="openModal('addPx')"><i class="bi bi-plus-lg"></i> New Prescription</button>
+  {% endif %}
+</div>
+
+<div class="grid-2">
+{% for p in prescriptions %}
+  <div class="card flat" style="padding:0">
+    <div class="card-header">
+      <div>
+        <h3 style="margin:0">RX-{{ p.PRESCRIPTION_ID|stringformat:"05d" }}</h3>
+        <div class="text-muted fs-sm">{{ p.PATIENT_ID.patient_name }} · {{ p.created_at|date:"d M Y" }}</div>
+      </div>
+      <button class="btn btn-light btn-sm" onclick="viewPx({{ p.pk }}, '{{ p.PATIENT_ID.patient_name|escapejs }}', '{{ p.created_at|date:"d M Y" }}')"><i class="bi bi-eye"></i> View</button>
+    </div>
+    <div class="card-body">
+      <ul style="margin:0;padding-left:18px">
+        {% for d in p.drugs.all|slice:":3" %}
+          <li><b>{{ d.drug_name }}</b> {{ d.dosage }} — {{ d.frequency }} ({{ d.duration }})</li>
+        {% endfor %}
+      </ul>
+      {% if p.drugs.count > 3 %}<div class="text-muted fs-sm mt-1">+ {{ p.drugs.count|add:"-3" }} more drug(s)</div>{% endif %}
+    </div>
+  </div>
+{% empty %}
+  <div class="empty-state" style="grid-column: span 2"><i class="bi bi-prescription2"></i><h3>No prescriptions yet</h3><p>Create one for a completed appointment.</p></div>
+{% endfor %}
+</div>
+
+<div class="cs-modal-backdrop" id="addPx">
+  <div class="cs-modal lg">
+    <div class="cs-modal-header"><h3>New Prescription</h3><button class="close" onclick="closeModal('addPx')">&times;</button></div>
+    <form method="post" id="pxForm">{% csrf_token %}
+      <div class="cs-modal-body">
+        <div class="form-group">
+          <label class="form-label">Linked Completed Appointment</label>
+          <select class="form-select" required onchange="document.getElementById('pxForm').action='/doctor/prescriptions/add/'+this.value+'/'">
+            <option value="">— Select —</option>
+            {% for a in eligible_appts %}<option value="{{ a.pk }}">APT-{{ a.APPOINTMENT_ID|stringformat:"05d" }} · {{ a.PATIENT_ID.patient_name }} · {{ a.appointment_date|date:"d M Y" }}</option>{% endfor %}
+          </select>
+        </div>
+        <div id="drugRows">
+          <div class="drug-row card flat mb-2" style="padding:12px">
+            <div class="form-row">
+              <div class="form-group form-floating"><input class="form-control" name="drug_name" placeholder=" " required><label>Drug Name</label></div>
+              <div class="form-group form-floating"><input class="form-control" name="dosage" placeholder=" " required><label>Dosage (e.g. 500mg)</label></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group form-floating"><input class="form-control" name="frequency" placeholder=" " required><label>Frequency (e.g. TID)</label></div>
+              <div class="form-group form-floating"><input class="form-control" name="duration" placeholder=" " required><label>Duration (e.g. 5 days)</label></div>
+            </div>
+            <div class="form-group"><label class="form-label">Instructions</label><input class="form-control" name="instructions"></div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-light btn-sm" onclick="addDrug()"><i class="bi bi-plus-lg"></i> Add Drug</button>
+        <div class="form-group mt-3"><label class="form-label">Notes for patient</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
+      </div>
+      <div class="cs-modal-footer">
+        <button type="button" class="btn btn-light" onclick="closeModal('addPx')">Cancel</button>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Save Prescription</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="cs-modal-backdrop" id="pxView">
+  <div class="cs-modal lg">
+    <div class="cs-modal-header"><h3>Prescription</h3><button class="close" onclick="closeModal('pxView')">&times;</button></div>
+    <div class="cs-modal-body" id="pxBody"></div>
+    <div class="cs-modal-footer">
+      <button class="btn btn-light" onclick="closeModal('pxView')">Close</button>
+      <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> Print A4</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function addDrug() {
+  const row = document.querySelector('.drug-row');
+  const clone = row.cloneNode(true);
+  clone.querySelectorAll('input').forEach(i => i.value = '');
+  document.getElementById('drugRows').appendChild(clone);
+}
+
+const allPx = {
+  {% for p in prescriptions %}
+  '{{ p.pk }}': {
+    drugs: [{% for d in p.drugs.all %}{ name: '{{ d.drug_name|escapejs }}', dosage: '{{ d.dosage|escapejs }}', frequency: '{{ d.frequency|escapejs }}', duration: '{{ d.duration|escapejs }}', instr: '{{ d.instructions|escapejs }}' }{% if not forloop.last %},{% endif %}{% endfor %}],
+    notes: `{{ p.notes|escapejs }}`,
+    doctor: 'Dr. {{ doctor.doctor_name|escapejs }}',
+    dept: '{{ doctor.department|escapejs }}',
+    pid: '{{ p.PRESCRIPTION_ID|stringformat:"05d" }}',
+  },
+  {% endfor %}
+};
+function viewPx(pk, patient, date) {
+  const x = allPx[pk]; if (!x) return;
+  let rows = '';
+  x.drugs.forEach((d,i) => rows += '<tr><td>' + (i+1) + '</td><td><b>' + d.name + '</b></td><td>' + d.dosage + '</td><td>' + d.frequency + '</td><td>' + d.duration + '</td><td class="text-muted">' + (d.instr || '—') + '</td></tr>');
+  document.getElementById('pxBody').innerHTML =
+    '<div class="print-header"><h1>CareStratum Prescription</h1><p class="meta">Rx-' + x.pid + ' · ' + date + '</p></div>' +
+    '<div class="grid-2 mb-2"><div><b>Patient:</b> ' + patient + '</div><div><b>Doctor:</b> ' + x.doctor + ' (' + x.dept + ')</div></div>' +
+    '<table class="cs-table"><thead><tr><th>#</th><th>Drug</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Instructions</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    (x.notes ? '<div class="card flat mt-3"><b>Doctor\'s Notes</b><p>' + x.notes + '</p></div>' : '');
+  openModal('pxView');
+}
+</script>
+{% endblock %}

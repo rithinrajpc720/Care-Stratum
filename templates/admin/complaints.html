@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Complaints — CareStratum{% endblock %}
+{% block page_title %}Complaints{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Complaints</h1><div class="sub">Patient feedback and grievances</div></div>
+</div>
+
+<div class="filter-tabs">
+  <a href="?status=all"     class="{% if status_filter == 'all' %}active{% endif %}">All <span class="count">{{ counts.all }}</span></a>
+  <a href="?status=pending" class="{% if status_filter == 'pending' %}active{% endif %}">Pending Reply <span class="count">{{ counts.pending }}</span></a>
+  <a href="?status=replied" class="{% if status_filter == 'replied' %}active{% endif %}">Replied <span class="count">{{ counts.replied }}</span></a>
+</div>
+
+<table class="cs-datatable cs-table" style="width:100%">
+  <thead><tr><th>#</th><th>Patient</th><th>Complaint</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for c in complaints %}
+    <tr>
+      <td>CMP-{{ c.COMPLAINT_ID|stringformat:"04d" }}</td>
+      <td>{{ c.PATIENT_ID.patient_name }}</td>
+      <td class="text-muted">{{ c.complaint_text|truncatechars:80 }}</td>
+      <td>{{ c.complaint_date|date:"d M Y" }}</td>
+      <td><span class="badge {% if c.status == 'replied' %}badge-blue{% else %}badge-amber{% endif %}">{{ c.get_status_display }}</span></td>
+      <td>
+        <button class="btn btn-sm btn-primary" onclick="openReply({{ c.pk }}, '{{ c.PATIENT_ID.patient_name|escapejs }}', `{{ c.complaint_text|escapejs }}`, `{{ c.reply_text|default_if_none:''|escapejs }}`)"><i class="bi bi-reply-fill"></i> {% if c.status == 'replied' %}View{% else %}Reply{% endif %}</button>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="text-center text-muted" style="padding:40px">No complaints.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<div class="cs-modal-backdrop" id="replyModal">
+  <div class="cs-modal">
+    <div class="cs-modal-header"><h3>Complaint Details</h3><button class="close" onclick="closeModal('replyModal')">&times;</button></div>
+    <form method="post" id="replyForm">
+      {% csrf_token %}
+      <div class="cs-modal-body">
+        <p class="text-muted fs-sm mb-1">From <b id="rPat"></b></p>
+        <div class="card flat mb-3" id="rTxt"></div>
+        <label class="form-label">Reply</label>
+        <textarea class="form-control" name="reply_text" rows="4" required maxlength="255"></textarea>
+      </div>
+      <div class="cs-modal-footer">
+        <button type="button" class="btn btn-light" onclick="closeModal('replyModal')">Close</button>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-send-fill"></i> Send Reply</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function openReply(pk, name, text, prevReply) {
+  document.getElementById('rPat').innerText = name;
+  document.getElementById('rTxt').innerText = text;
+  document.querySelector('#replyForm textarea').value = prevReply || '';
+  document.getElementById('replyForm').action = '/admin-panel/complaints/' + pk + '/reply/';
+  openModal('replyModal');
+}
+</script>
+{% endblock %}

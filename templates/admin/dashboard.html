@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — CareStratum{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Welcome, Admin</h1>
+    <div class="sub">{% now "l, F j, Y" %} · System overview at a glance</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'admin_doctors_pending' %}" class="btn btn-amber"><i class="bi bi-hourglass-split"></i> {{ kpi.pending_doctors }} Pending</a>
+    <a href="{% url 'admin_complaints' %}" class="btn btn-light"><i class="bi bi-exclamation-triangle"></i> {{ kpi.complaints }} Complaints</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi"><div class="kpi-icon"><i class="bi bi-clipboard-pulse-fill"></i></div><div class="kpi-label">Total Doctors</div><div class="kpi-value" data-countup="{{ kpi.total_doctors }}">0</div></div>
+  <div class="kpi blue"><div class="kpi-icon"><i class="bi bi-people-fill"></i></div><div class="kpi-label">Total Patients</div><div class="kpi-value" data-countup="{{ kpi.total_patients }}">0</div></div>
+  <div class="kpi"><div class="kpi-icon"><i class="bi bi-calendar-check-fill"></i></div><div class="kpi-label">Today's Appointments</div><div class="kpi-value" data-countup="{{ kpi.today_appointments }}">0</div></div>
+  <div class="kpi amber"><div class="kpi-icon"><i class="bi bi-cash-coin"></i></div><div class="kpi-label">Total Revenue</div><div class="kpi-value" data-countup="{{ kpi.total_revenue|floatformat:0 }}" data-prefix="₹">₹0</div></div>
+  <div class="kpi purple"><div class="kpi-icon"><i class="bi bi-hourglass-split"></i></div><div class="kpi-label">Pending Doctors</div><div class="kpi-value" data-countup="{{ kpi.pending_doctors }}">0</div></div>
+  <div class="kpi red"><div class="kpi-icon"><i class="bi bi-exclamation-triangle-fill"></i></div><div class="kpi-label">Open Complaints</div><div class="kpi-value" data-countup="{{ kpi.complaints }}">0</div></div>
+</div>
+
+<div class="grid-2 mb-4">
+  <div class="card flat" style="padding:18px"><div class="card-header" style="border-bottom:none;padding:6px 0 14px"><h3>Appointments by Department</h3></div><canvas id="chart-dept" height="160"></canvas></div>
+  <div class="card flat" style="padding:18px"><div class="card-header" style="border-bottom:none;padding:6px 0 14px"><h3>Doctor Status</h3></div><canvas id="chart-status" height="160"></canvas></div>
+</div>
+<div class="grid-2 mb-4">
+  <div class="card flat" style="padding:18px"><div class="card-header" style="border-bottom:none;padding:6px 0 14px"><h3>Patient Registrations (6 mo)</h3></div><canvas id="chart-patients" height="160"></canvas></div>
+  <div class="card flat" style="padding:18px"><div class="card-header" style="border-bottom:none;padding:6px 0 14px"><h3>Revenue by Month</h3></div><canvas id="chart-revenue" height="160"></canvas></div>
+</div>
+
+<div class="card flat" style="padding:0">
+  <div class="card-header"><h3>Recent Activity</h3></div>
+  <div class="card-body" style="padding:0">
+    <table class="cs-table">
+      <thead><tr><th>#</th><th>Patient</th><th>Doctor</th><th>Status</th><th>Time</th></tr></thead>
+      <tbody>
+        {% for a in recent_appointments %}
+        <tr>
+          <td>APT-{{ a.APPOINTMENT_ID|stringformat:"05d" }}</td>
+          <td>{{ a.PATIENT_ID.patient_name }}</td>
+          <td>Dr. {{ a.DOCTOR_ID.doctor_name }}</td>
+          <td><span class="badge {{ a.status_badge_class }}">{{ a.status_label }}</span></td>
+          <td>{{ a.appointment_date|date:"d M, H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted" style="padding:30px">No appointments yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+const tickColor = () => isDark() ? '#8B949E' : '#64748B';
+const gridColor = () => isDark() ? '#30363D' : '#E2E8F0';
+window.csCharts = {};
+function makeCharts() {
+  csCharts.dept = new Chart(document.getElementById('chart-dept'), { type: 'bar',
+    data: { labels: {{ chart_dept.labels|safe }}, datasets: [{ label: 'Appointments', data: {{ chart_dept.data|safe }}, backgroundColor: '#00796B', borderRadius: 6 }] },
+    options: { plugins: { legend: { display:false } }, animation: { duration: 800 }, scales: { x: { ticks: { color: tickColor() }, grid: { display:false } }, y: { ticks: { color: tickColor() }, grid: { color: gridColor() } } } }
+  });
+  csCharts.status = new Chart(document.getElementById('chart-status'), { type: 'doughnut',
+    data: { labels: {{ chart_status.labels|safe }}, datasets: [{ data: {{ chart_status.data|safe }}, backgroundColor: ['#00796B','#F59E0B','#DC2626'], borderWidth: 0 }] },
+    options: { plugins: { legend: { position: 'bottom', labels:{ color: tickColor() } } }, cutout: '65%' }
+  });
+  csCharts.patients = new Chart(document.getElementById('chart-patients'), { type: 'line',
+    data: { labels: {{ chart_patients.labels|safe }}, datasets: [{ label: 'Patients', data: {{ chart_patients.data|safe }}, borderColor: '#1565C0', backgroundColor: 'rgba(21,101,192,0.18)', fill:true, tension:0.4, pointBackgroundColor:'#1565C0' }] },
+    options: { plugins: { legend: { display:false } }, scales: { x: { ticks: { color: tickColor() } }, y: { ticks: { color: tickColor() }, beginAtZero:true } } }
+  });
+  csCharts.revenue = new Chart(document.getElementById('chart-revenue'), { type: 'bar',
+    data: { labels: {{ chart_revenue.labels|safe }}, datasets: [{ label: 'Revenue', data: {{ chart_revenue.data|safe }}, backgroundColor: '#F59E0B', borderRadius: 6 }] },
+    options: { plugins: { legend: { display:false } }, scales: { x: { ticks: { color: tickColor() } }, y: { ticks: { color: tickColor() }, beginAtZero:true } } }
+  });
+}
+document.addEventListener('DOMContentLoaded', makeCharts);
+</script>
+{% endblock %}

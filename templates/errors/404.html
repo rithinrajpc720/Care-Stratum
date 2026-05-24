@@ -1,0 +1,26 @@
+{% extends "base_auth.html" %}
+{% block title %}404 — Page Not Found{% endblock %}
+{% block content %}
+<div class="error-page">
+  <div style="position:relative;z-index:2">
+    <svg viewBox="0 0 80 80" width="80" height="80" style="margin-bottom:20px"><rect x="32" y="14" width="16" height="52" rx="4" fill="#00796B"/><rect x="14" y="32" width="52" height="16" rx="4" fill="#00796B"/></svg>
+    <h1>404</h1>
+    <h3 style="color:white;font-family:'Plus Jakarta Sans'">Page Not Found</h3>
+    <p>The page you're looking for has been moved or doesn't exist.</p>
+    <div class="d-flex gap-3 justify-content-center">
+      {% if session_user_type == 'admin' %}
+        <a class="btn btn-primary" href="{% url 'admin_dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      {% elif session_user_type == 'doctor' %}
+        <a class="btn btn-primary" href="{% url 'doctor_dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      {% elif session_user_type == 'patient' %}
+        <a class="btn btn-primary" href="{% url 'patient_dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      {% endif %}
+      <a class="btn btn-outline" style="border-color:#5EEAD4;color:#5EEAD4" href="{% url 'home' %}"><i class="bi bi-house-door-fill"></i> Home</a>
+    </div>
+  </div>
+  {% for i in "1234567890" %}<div class="particle" style="top:{{ forloop.counter|add:5 }}%; left:{{ forloop.counter|add:7 }}%; animation-delay: {{ forloop.counter|add:0 }}s"></div>{% endfor %}
+</div>
+<style>
+@keyframes float { 0% { transform: translate(0,0); } 50% { transform: translate(20px, -30px); opacity: .8; } 100% { transform: translate(0,0); } }
+</style>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Feedback — CareStratum{% endblock %}
+{% block page_title %}Feedback{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Patient Feedback</h1><div class="sub">Hear directly from your patients</div></div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi"><div class="kpi-icon"><i class="bi bi-chat-square-heart-fill"></i></div><div class="kpi-label">Total</div><div class="kpi-value">{{ summary.total }}</div></div>
+  <div class="kpi"><div class="kpi-icon"><i class="bi bi-emoji-smile-fill"></i></div><div class="kpi-label">Happy / Love</div><div class="kpi-value">{{ summary.happy }}</div></div>
+  <div class="kpi amber"><div class="kpi-icon"><i class="bi bi-emoji-neutral-fill"></i></div><div class="kpi-label">Neutral</div><div class="kpi-value">{{ summary.neutral }}</div></div>
+  <div class="kpi red"><div class="kpi-icon"><i class="bi bi-emoji-frown-fill"></i></div><div class="kpi-label">Unhappy</div><div class="kpi-value">{{ summary.sad }}</div></div>
+</div>
+
+<table class="cs-datatable cs-table" style="width:100%">
+  <thead><tr><th>#</th><th>Patient</th><th>Mood</th><th>Feedback</th><th>Date</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for f in feedbacks %}
+    <tr>
+      <td>FB-{{ f.FEEDBACK_ID|stringformat:"04d" }}</td>
+      <td>{{ f.PATIENT_ID.patient_name }}</td>
+      <td>
+        {% if f.emoji_rating == 'love' %}😍 Love
+        {% elif f.emoji_rating == 'happy' %}😊 Happy
+        {% elif f.emoji_rating == 'neutral' %}😐 Neutral
+        {% elif f.emoji_rating == 'sad' %}😟 Sad
+        {% elif f.emoji_rating == 'angry' %}😡 Angry
+        {% else %}—{% endif %}
+      </td>
+      <td class="text-muted">{{ f.feedback_text|truncatechars:80 }}</td>
+      <td>{{ f.feedback_date|date:"d M Y" }}</td>
+      <td><button class="btn btn-sm btn-light" onclick="viewFb('{{ f.PATIENT_ID.patient_name|escapejs }}', \`{{ f.feedback_text|escapejs }}\`, '{{ f.emoji_rating }}', '{{ f.feedback_date|date:"d M Y" }}')"><i class="bi bi-eye"></i></button></td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="text-center text-muted" style="padding:40px">No feedback yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<div class="cs-modal-backdrop" id="fbModal">
+  <div class="cs-modal">
+    <div class="cs-modal-header"><h3>Feedback Details</h3><button class="close" onclick="closeModal('fbModal')">&times;</button></div>
+    <div class="cs-modal-body" id="fbBody"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function viewFb(name, text, mood, date) {
+  const e = mood === 'love' ? '😍' : mood === 'happy' ? '😊' : mood === 'neutral' ? '😐' : mood === 'sad' ? '😟' : mood === 'angry' ? '😡' : '—';
+  document.getElementById('fbBody').innerHTML =
+    '<div class="text-center" style="font-size:50px;margin-bottom:10px">' + e + '</div>' +
+    '<p class="text-center"><b>' + name + '</b> · ' + date + '</p>' +
+    '<div class="card flat">' + text + '</div>';
+  openModal('fbModal');
+}
+</script>
+{% endblock %}

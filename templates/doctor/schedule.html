@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Schedule — CareStratum{% endblock %}
+{% block page_title %}Schedule Management{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Schedule</h1><div class="sub">Manage your availability</div></div>
+  <button class="btn btn-primary" onclick="openModal('addSlot')"><i class="bi bi-plus-lg"></i> Add Slot</button>
+</div>
+
+<div class="grid-2">
+  <div class="card flat" style="padding:14px">
+    <div id="calendar"></div>
+  </div>
+  <div class="card flat" style="padding:0">
+    <div class="card-header"><h3>All Slots</h3></div>
+    <div class="card-body" style="padding:0">
+      <table class="cs-table">
+        <thead><tr><th>Date</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for s in schedules %}
+          <tr>
+            <td>{{ s.available_date|date:"d M Y" }}</td>
+            <td>{{ s.start_time|time:"H:i" }} – {{ s.end_time|time:"H:i" }}</td>
+            <td>{% if s.is_booked %}<span class="badge badge-amber">Booked</span>{% else %}<span class="badge badge-green">Available</span>{% endif %}</td>
+            <td>
+              <form method="post" action="{% url 'doctor_schedule_delete' s.pk %}" style="display:inline" onsubmit="return confirm('Delete this slot?')">{% csrf_token %}<button class="btn btn-sm btn-danger" {% if s.is_booked %}disabled title="Booked"{% endif %}><i class="bi bi-trash"></i></button></form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center text-muted" style="padding:30px">No slots yet. Add one to get started.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="cs-modal-backdrop" id="addSlot">
+  <div class="cs-modal">
+    <div class="cs-modal-header"><h3>Add Available Slot</h3><button class="close" onclick="closeModal('addSlot')">&times;</button></div>
+    <form method="post" action="{% url 'doctor_schedule_add' %}">{% csrf_token %}
+      <div class="cs-modal-body">
+        <div class="form-group form-floating"><input class="form-control" type="date" name="available_date" placeholder=" " required min="{% now 'Y-m-d' %}"><label>Date</label></div>
+        <div class="form-row">
+          <div class="form-group form-floating"><input class="form-control" type="time" name="start_time" placeholder=" " required><label>Start Time</label></div>
+          <div class="form-group form-floating"><input class="form-control" type="time" name="end_time" placeholder=" " required><label>End Time</label></div>
+        </div>
+      </div>
+      <div class="cs-modal-footer">
+        <button type="button" class="btn btn-light" onclick="closeModal('addSlot')">Cancel</button>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg"></i> Add Slot</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const calEl = document.getElementById('calendar');
+  if (calEl && window.FullCalendar) {
+    new FullCalendar.Calendar(calEl, {
+      initialView: 'dayGridMonth',
+      height: 'auto',
+      headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek' },
+      events: {{ events|safe }},
+    }).render();
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}EHR — CareStratum{% endblock %}
+{% block page_title %}Electronic Health Records{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Electronic Health Records</h1><div class="sub">Manage patient health records</div></div>
+</div>
+
+<form method="get" class="card flat mb-3" style="padding:14px;display:flex;gap:10px">
+  <input class="form-control" name="q" value="{{ q }}" placeholder="Search patient by name or email…">
+  <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Search</button>
+</form>
+
+<div class="card flat" style="padding:0">
+  <div class="card-header"><h3>Recent Patients</h3></div>
+  <table class="cs-table">
+    <thead><tr><th>Patient</th><th>Email</th><th>Phone</th><th>Blood Group</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for p in patients %}
+      <tr>
+        <td><b>{{ p.patient_name }}</b></td>
+        <td class="text-muted">{{ p.LOGIN_ID.email }}</td>
+        <td>{{ p.phone }}</td>
+        <td>{% if p.blood_group %}<span class="badge badge-red">{{ p.blood_group }}</span>{% else %}—{% endif %}</td>
+        <td><a href="{% url 'doctor_ehr_detail' p.pk %}" class="btn btn-sm btn-primary"><i class="bi bi-folder-open"></i> Open EHR</a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="text-center text-muted" style="padding:40px">No patients yet. Records appear after consultation completion.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

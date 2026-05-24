@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Complaints — CareStratum{% endblock %}
+{% block page_title %}Complaints{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>My Complaints</h1></div>
+  <button class="btn btn-primary" onclick="openModal('addCompl')"><i class="bi bi-plus-lg"></i> New Complaint</button>
+</div>
+
+<table class="cs-datatable cs-table" style="width:100%">
+  <thead><tr><th>#</th><th>Date</th><th>Complaint</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for c in complaints %}
+    <tr>
+      <td>CMP-{{ c.COMPLAINT_ID|stringformat:"04d" }}</td>
+      <td>{{ c.complaint_date|date:"d M Y" }}</td>
+      <td>{{ c.complaint_text|truncatechars:60 }}</td>
+      <td><span class="badge {% if c.status == 'replied' %}badge-blue{% else %}badge-amber{% endif %}">{{ c.get_status_display }}</span></td>
+      <td><button class="btn btn-sm btn-light" onclick="viewC(`{{ c.complaint_text|escapejs }}`, `{{ c.reply_text|default_if_none:''|escapejs }}`, '{{ c.complaint_date|date:"d M Y" }}', '{{ c.status }}')"><i class="bi bi-eye"></i></button></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="text-center text-muted" style="padding:40px">No complaints yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="cs-modal-backdrop" id="addCompl">
+  <div class="cs-modal">
+    <div class="cs-modal-header"><h3>Submit Complaint</h3><button class="close" onclick="closeModal('addCompl')">&times;</button></div>
+    <form method="post">{% csrf_token %}
+      <div class="cs-modal-body">
+        <label class="form-label">Describe your concern <span class="text-muted fs-sm" id="cct">0/500</span></label>
+        <textarea name="complaint_text" class="form-control" rows="6" maxlength="500" required oninput="document.getElementById('cct').innerText = this.value.length + '/500'"></textarea>
+      </div>
+      <div class="cs-modal-footer">
+        <button type="button" class="btn btn-light" onclick="closeModal('addCompl')">Cancel</button>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-send"></i> Submit</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="cs-modal-backdrop" id="viewC">
+  <div class="cs-modal">
+    <div class="cs-modal-header"><h3>Complaint Details</h3><button class="close" onclick="closeModal('viewC')">&times;</button></div>
+    <div class="cs-modal-body" id="viewBody"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function viewC(text, reply, date, status) {
+  document.getElementById('viewBody').innerHTML =
+    '<p class="text-muted fs-sm">Submitted: ' + date + '</p>' +
+    '<div class="card flat mb-2"><b>Your complaint:</b><p class="mt-1">' + text + '</p></div>' +
+    (status === 'replied'
+      ? '<div class="card flat" style="border-left-color:#1565C0"><b>Admin Reply:</b><p class="mt-1">' + reply + '</p></div>'
+      : '<div class="banner amber"><i class="bi bi-hourglass-split"></i> Awaiting admin reply…</div>');
+  openModal('viewC');
+}
+</script>
+{% endblock %}

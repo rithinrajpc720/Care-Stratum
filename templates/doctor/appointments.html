@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Appointments — CareStratum{% endblock %}
+{% block page_title %}My Appointments{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Appointments</h1></div>
+
+<div class="filter-tabs">
+  <a href="?status=all"             class="{% if status_filter == 'all' %}active{% endif %}">All <span class="count">{{ counts.all }}</span></a>
+  <a href="?status=scheduled"       class="{% if status_filter == 'scheduled' %}active{% endif %}">Scheduled <span class="count">{{ counts.scheduled }}</span></a>
+  <a href="?status=in_consultation" class="{% if status_filter == 'in_consultation' %}active{% endif %}">In Consultation <span class="count">{{ counts.in_consultation }}</span></a>
+  <a href="?status=completed"       class="{% if status_filter == 'completed' %}active{% endif %}">Completed <span class="count">{{ counts.completed }}</span></a>
+  <a href="?status=cancelled"       class="{% if status_filter == 'cancelled' %}active{% endif %}">Cancelled <span class="count">{{ counts.cancelled }}</span></a>
+</div>
+
+<table class="cs-datatable cs-table" style="width:100%">
+  <thead><tr><th>ID</th><th>Patient</th><th>Date / Time</th><th>Department</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for a in appointments %}
+    <tr>
+      <td>APT-{{ a.APPOINTMENT_ID|stringformat:"05d" }}</td>
+      <td><b>{{ a.PATIENT_ID.patient_name }}</b><div class="text-muted fs-sm">{{ a.chief_complaint|default:"—"|truncatechars:42 }}</div></td>
+      <td>{{ a.appointment_date|date:"d M Y, H:i" }}</td>
+      <td>{{ a.DOCTOR_ID.department }}</td>
+      <td><span class="badge {{ a.status_badge_class }}">{{ a.status_label }}</span></td>
+      <td>
+        <button class="btn btn-sm btn-light" onclick="viewAppt('{{ a.PATIENT_ID.patient_name|escapejs }}', '{{ a.PATIENT_ID.patient_email|escapejs }}', '{{ a.PATIENT_ID.phone }}', '{{ a.PATIENT_ID.blood_group|escapejs }}', '{{ a.appointment_date|date:"d M Y, H:i" }}', `{{ a.chief_complaint|escapejs }}`)"><i class="bi bi-eye"></i></button>
+        {% if a.status != 'completed' and a.status != 'cancelled' %}
+          <button class="btn btn-sm btn-primary" onclick="openUpdate({{ a.pk }}, '{{ a.status }}', `{{ a.consultation_notes|escapejs }}`)"><i class="bi bi-arrow-right-circle"></i> Update</button>
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="text-center text-muted" style="padding:40px">No appointments.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<div id="pPanel" class="slide-panel">
+  <header><h3 id="paName">Patient</h3><button class="close" onclick="closePanel('pPanel')" style="background:none;border:none;font-size:22px">&times;</button></header>
+  <div class="body" id="paBody"></div>
+</div>
+
+<div class="cs-modal-backdrop" id="updateModal">
+  <div class="cs-modal">
+    <div class="cs-modal-header"><h3>Update Appointment Status</h3><button class="close" onclick="closeModal('updateModal')">&times;</button></div>
+    <form method="post" id="updateForm">{% csrf_token %}
+      <div class="cs-modal-body">
+        <label class="form-label">New Status</label>
+        <select class="form-select" name="status" id="statusSelect" required>
+          <option value="scheduled">Scheduled</option>
+          <option value="in_consultation">In Consultation</option>
+          <option value="completed">Completed</option>
+        </select>
+        <p class="text-muted fs-sm mt-1">Note: Lifecycle moves forward only.</p>
+        <div class="form-group mt-3"><label class="form-label">Consultation Notes</label><textarea name="consultation_notes" class="form-control" rows="4" id="updateNotes"></textarea></div>
+      </div>
+      <div class="cs-modal-footer">
+        <button type="button" class="btn btn-light" onclick="closeModal('updateModal')">Cancel</button>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-arrow-right"></i> Update</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function viewAppt(name, email, phone, bg, dt, complaint) {
+  document.getElementById('paName').innerText = name;
+  document.getElementById('paBody').innerHTML =
+    '<div style="display:flex;align-items:center;gap:14px;margin-bottom:14px"><div style="width:60px;height:60px;border-radius:50%;background:#1565C0;color:white;font-weight:800;display:grid;place-items:center;font-size:22px">' + name.charAt(0).toUpperCase() + '</div><div><h3 style="margin:0">' + name + '</h3><div class="text-muted fs-sm">' + email + '</div></div></div>' +
+    '<div class="card flat mb-2"><b>Phone:</b> ' + phone + '</div>' +
+    '<div class="card flat mb-2"><b>Blood Group:</b> ' + (bg || '—') + '</div>' +
+    '<div class="card flat mb-2"><b>Appointment:</b> ' + dt + '</div>' +
+    '<div class="card flat"><b>Chief Complaint:</b><br>' + (complaint || '—') + '</div>';
+  openPanel('pPanel');
+}
+function openUpdate(pk, current, notes) {
+  document.getElementById('updateForm').action = '/doctor/appointments/' + pk + '/update-status/';
+  document.getElementById('updateNotes').value = notes || '';
+  const sel = document.getElementById('statusSelect');
+  // Disable backward transitions
+  const order = ['scheduled', 'in_consultation', 'completed'];
+  const idx = order.indexOf(current);
+  Array.from(sel.options).forEach(o => o.disabled = order.indexOf(o.value) < idx);
+  sel.value = order[Math.min(idx + 1, order.length - 1)];
+  openModal('updateModal');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,206 @@
+{% extends "base_auth.html" %}
+{% load static %}
+{% block title %}CareStratum — Advanced Care, Digitized{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+{% endblock %}
+
+{% block content %}
+<nav class="public-nav">
+  <div class="brand">
+    <div style="width:36px;height:36px;background:#00796B;border-radius:10px;display:grid;place-items:center;color:white;font-weight:800">CS</div>
+    CareStratum
+  </div>
+  <div class="links">
+    <a href="#how">How It Works</a>
+    <a href="#departments">Departments</a>
+    <a href="#patients">For Patients</a>
+    <a href="#doctors">For Doctors</a>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'patient_login' %}" class="btn btn-light btn-sm">Patient Login</a>
+    <a href="{% url 'doctor_login' %}" class="btn btn-primary btn-sm">Doctor Login</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-grid">
+    <div>
+      <span class="badge-tag">Trusted by 200+ medical professionals</span>
+      <h1 class="hero-title">Advanced Care, <span class="accent">Digitized</span><br>for Every Patient.</h1>
+      <p class="sub">A unified clinical platform that simplifies appointments, electronic health records, prescriptions, and billing — across every department of your hospital.</p>
+      <div class="ctas">
+        <a href="{% url 'patient_register' %}" class="btn btn-primary"><i class="bi bi-person-plus-fill"></i> Patient Portal</a>
+        <a href="{% url 'doctor_register' %}" class="btn btn-outline" style="border-color:#5EEAD4;color:#5EEAD4"><i class="bi bi-clipboard-pulse-fill"></i> Doctor Portal</a>
+      </div>
+    </div>
+    <div>
+      <svg viewBox="0 0 460 460" class="hero-illust" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="g1" x1="0" x2="1" y1="0" y2="1"><stop offset="0%" stop-color="#00796B"/><stop offset="100%" stop-color="#0B1F3A"/></linearGradient></defs>
+        <circle cx="230" cy="230" r="200" fill="url(#g1)" opacity="0.18"/>
+        <circle cx="230" cy="230" r="150" fill="url(#g1)" opacity="0.28"/>
+        <rect x="160" y="120" width="140" height="220" rx="14" fill="#FFFFFF" opacity="0.96"/>
+        <rect x="180" y="140" width="100" height="14" rx="3" fill="#0B1F3A"/>
+        <rect x="180" y="170" width="60" height="10" rx="3" fill="#94A3B8"/>
+        <rect x="180" y="200" width="100" height="60" rx="6" fill="#EDF4FB"/>
+        <path d="M205 230 L218 244 L260 210" stroke="#00796B" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="180" y="280" width="100" height="10" rx="3" fill="#CBD5E1"/>
+        <rect x="180" y="300" width="80" height="10" rx="3" fill="#CBD5E1"/>
+        <rect x="180" y="320" width="60" height="10" rx="3" fill="#CBD5E1"/>
+        <g transform="translate(330,90)"><rect width="56" height="56" rx="14" fill="#00796B"/><path d="M28 14 v28 M14 28 h28" stroke="white" stroke-width="6" stroke-linecap="round"/></g>
+        <g transform="translate(80,300)"><rect width="56" height="56" rx="14" fill="#FFFFFF"/><path d="M22 28 a6 6 0 1 1 12 0 a6 6 0 1 1 -12 0 z M28 36 v8" stroke="#00796B" stroke-width="3" fill="none"/></g>
+      </svg>
+    </div>
+  </div>
+  <div class="hero-pulse"></div>
+</section>
+
+<section class="stats-strip">
+  <div><div class="stat-num" data-countup="200" data-suffix="+">0</div><div class="stat-lbl">Doctors</div></div>
+  <div><div class="stat-num" data-countup="50" data-suffix="+">0</div><div class="stat-lbl">Departments</div></div>
+  <div><div class="stat-num" data-countup="100000" data-suffix="+">0</div><div class="stat-lbl">Patients</div></div>
+  <div><div class="stat-num" data-countup="4.9">0</div><div class="stat-lbl">Average Rating</div></div>
+</section>
+
+<section class="section" id="how">
+  <div class="section-title">
+    <span class="badge-tag" style="background:rgba(0,121,107,0.1);color:#00796B;border:1px solid rgba(0,121,107,0.3)">SIMPLE WORKFLOW</span>
+    <h2>How CareStratum Works</h2>
+    <p>From registration to recovery — three steps to a digital care journey.</p>
+  </div>
+  <div class="steps">
+    <div class="step" data-aos="fade-up"><div class="num">1</div><h3>Register</h3><p class="text-muted">Create your secure patient or doctor account in under 2 minutes.</p></div>
+    <div class="step" data-aos="fade-up" data-aos-delay="100"><div class="num">2</div><h3>Book Consultation</h3><p class="text-muted">Browse approved specialists and book real-time slots that fit your schedule.</p></div>
+    <div class="step" data-aos="fade-up" data-aos-delay="200"><div class="num">3</div><h3>Get Care</h3><p class="text-muted">Access EHR, prescriptions and billing — all from a single secure dashboard.</p></div>
+  </div>
+</section>
+
+<section class="section" id="departments" style="background:var(--bg-elev)">
+  <div class="section-title">
+    <span class="badge-tag" style="background:rgba(0,121,107,0.1);color:#00796B;border:1px solid rgba(0,121,107,0.3)">SPECIALIZED CARE</span>
+    <h2>Our Departments</h2>
+    <p>Eight core specialties. Built to scale to your entire hospital.</p>
+  </div>
+  <div class="dept-grid">
+    {% for dept in departments %}
+      <div class="dept-card" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:50 }}">
+        <i class="bi {{ dept.icon|default:'bi-hospital' }}"></i>
+        <h4>{{ dept.name }}</h4>
+        <p>{{ dept.description|default:"Advanced specialty care."|truncatechars:60 }}</p>
+      </div>
+    {% empty %}
+      {% for d in "Cardiology,Pediatrics,Neurology,Orthopedics,Radiology,Oncology,Dermatology,ENT"|cut:" "|stringformat:"s"|slice:":" %}
+      {% endfor %}
+      {% for n in "Cardiology|Pediatrics|Neurology|Orthopedics|Radiology|Oncology|Dermatology|ENT"|stringformat:"s"|slice:":" %}{% endfor %}
+      <div class="dept-card"><i class="bi bi-heart-pulse"></i><h4>Cardiology</h4><p class="text-muted">Heart & circulatory care.</p></div>
+      <div class="dept-card"><i class="bi bi-emoji-smile"></i><h4>Pediatrics</h4><p class="text-muted">Children's health & wellness.</p></div>
+      <div class="dept-card"><i class="bi bi-cpu"></i><h4>Neurology</h4><p class="text-muted">Brain, spine & nervous system.</p></div>
+      <div class="dept-card"><i class="bi bi-bandaid"></i><h4>Orthopedics</h4><p class="text-muted">Bone, joint & muscle care.</p></div>
+      <div class="dept-card"><i class="bi bi-camera"></i><h4>Radiology</h4><p class="text-muted">Diagnostic imaging.</p></div>
+      <div class="dept-card"><i class="bi bi-lungs"></i><h4>Oncology</h4><p class="text-muted">Cancer treatment & research.</p></div>
+      <div class="dept-card"><i class="bi bi-droplet"></i><h4>Dermatology</h4><p class="text-muted">Skin, hair & nails.</p></div>
+      <div class="dept-card"><i class="bi bi-ear"></i><h4>ENT</h4><p class="text-muted">Ear, nose & throat.</p></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section" id="patients">
+  <div class="alternating-row">
+    <div data-aos="fade-right">
+      <span class="badge-tag" style="background:rgba(21,101,192,0.1);color:#1565C0;border:1px solid rgba(21,101,192,0.3)">FOR PATIENTS</span>
+      <h2>Your health, your timeline.</h2>
+      <p class="text-muted">Browse specialists, book consultations, and view your records — anytime, anywhere.</p>
+      <ul>
+        <li>Book real-time appointments with verified doctors</li>
+        <li>Access your EHR, lab results & prescriptions</li>
+        <li>Pay bills securely from one dashboard</li>
+        <li>Chat with our 24/7 AI health assistant</li>
+      </ul>
+      <a href="{% url 'patient_register' %}" class="btn btn-primary mt-3"><i class="bi bi-arrow-right"></i> Get Started</a>
+    </div>
+    <div class="visual" data-aos="fade-left">
+      <i class="bi bi-person-heart" style="font-size:120px;opacity:0.65"></i>
+    </div>
+  </div>
+  <div class="alternating-row reverse" id="doctors">
+    <div data-aos="fade-left">
+      <span class="badge-tag" style="background:rgba(0,121,107,0.1);color:#00796B;border:1px solid rgba(0,121,107,0.3)">FOR DOCTORS</span>
+      <h2>Practice without paperwork.</h2>
+      <p class="text-muted">Manage your schedule, write digital prescriptions, and run analytics on your practice — in one place.</p>
+      <ul>
+        <li>Customizable real-time schedule management</li>
+        <li>Structured EHR & prescription workflows</li>
+        <li>Auto-generated billing on consultation completion</li>
+        <li>Analytics on appointments, revenue & ratings</li>
+      </ul>
+      <a href="{% url 'doctor_register' %}" class="btn btn-primary mt-3"><i class="bi bi-arrow-right"></i> Apply to Join</a>
+    </div>
+    <div class="visual" data-aos="fade-right">
+      <i class="bi bi-clipboard2-pulse-fill" style="font-size:120px;opacity:0.65"></i>
+    </div>
+  </div>
+</section>
+
+<section class="specialization-strip">
+  <div class="track">
+    <span class="pill">Cardiology</span><span class="pill">Pediatrics</span><span class="pill">Neurology</span>
+    <span class="pill">Orthopedics</span><span class="pill">Radiology</span><span class="pill">Oncology</span>
+    <span class="pill">Dermatology</span><span class="pill">ENT</span><span class="pill">Pulmonology</span>
+    <span class="pill">Gastroenterology</span><span class="pill">Endocrinology</span><span class="pill">Urology</span>
+    <span class="pill">Cardiology</span><span class="pill">Pediatrics</span><span class="pill">Neurology</span>
+    <span class="pill">Orthopedics</span><span class="pill">Radiology</span><span class="pill">Oncology</span>
+    <span class="pill">Dermatology</span><span class="pill">ENT</span><span class="pill">Pulmonology</span>
+    <span class="pill">Gastroenterology</span><span class="pill">Endocrinology</span><span class="pill">Urology</span>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-title">
+    <span class="badge-tag" style="background:rgba(0,121,107,0.1);color:#00796B;border:1px solid rgba(0,121,107,0.3)">TRUSTED BY MANY</span>
+    <h2>Patient Stories</h2>
+  </div>
+  <div class="testimonials">
+    <div class="testimonial" data-aos="fade-up">"Booking a cardiology consultation took less than a minute. The reports were available the next morning." <div class="author">— Anjali M., Patient</div></div>
+    <div class="testimonial" data-aos="fade-up" data-aos-delay="100">"As a doctor, the digital prescription workflow has saved me hours each week and reduced errors." <div class="author">— Dr. Vikram S., Cardiologist</div></div>
+    <div class="testimonial" data-aos="fade-up" data-aos-delay="200">"Centralized billing is a game-changer for our hospital. Patients love the transparency." <div class="author">— Priya R., Hospital Admin</div></div>
+  </div>
+</section>
+
+<footer class="public-footer">
+  <div class="foot-grid">
+    <div>
+      <h5>CareStratum</h5>
+      <p style="opacity:.7">Advanced Care, Digitized.<br>A unified hospital management platform.</p>
+    </div>
+    <div>
+      <h5>Platform</h5>
+      <a href="{% url 'patient_register' %}">Patient Portal</a>
+      <a href="{% url 'doctor_register' %}">Doctor Portal</a>
+      <a href="{% url 'admin_login' %}">Admin Login</a>
+    </div>
+    <div>
+      <h5>Departments</h5>
+      <a href="#departments">Cardiology</a>
+      <a href="#departments">Pediatrics</a>
+      <a href="#departments">Neurology</a>
+    </div>
+    <div>
+      <h5>Project</h5>
+      <p style="opacity:.7">IGNOU BCA — {{ student_name }}<br>Enrollment: {{ enrollment_no }}</p>
+    </div>
+  </div>
+  <div class="copy">CareStratum &copy; 2025 | IGNOU BCA — {{ student_name }} | {{ enrollment_no }}</div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+<script>
+  AOS.init({ duration: 700, once: true, offset: 60 });
+  gsap.from('.hero-title', { opacity: 0, y: 40, duration: 1, ease: 'power3.out' });
+  gsap.from('.hero p.sub', { opacity: 0, y: 25, duration: 1, delay: 0.2, ease: 'power3.out' });
+  gsap.from('.hero .ctas .btn', { opacity: 0, y: 20, stagger: 0.12, delay: 0.5, duration: 0.8 });
+</script>
+{% endblock %}

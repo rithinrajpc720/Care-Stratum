@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Feedback — CareStratum{% endblock %}
+{% block page_title %}Feedback{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Tell us how you feel</h1></div>
+
+<div class="card flat" style="padding:30px">
+  <form method="post">{% csrf_token %}
+    <div class="text-center">
+      <h3>How was your CareStratum experience?</h3>
+      <div class="emoji-picker" id="emoji-picker">
+        <div class="emoji" data-v="love">😍</div>
+        <div class="emoji" data-v="happy">😊</div>
+        <div class="emoji" data-v="neutral">😐</div>
+        <div class="emoji" data-v="sad">😟</div>
+        <div class="emoji" data-v="angry">😡</div>
+      </div>
+      <input type="hidden" name="emoji_rating" id="emoji-input">
+    </div>
+    <div class="form-group mt-3">
+      <label class="form-label">Tell us more <span class="text-muted fs-sm" id="fbc">0/1000</span></label>
+      <textarea name="feedback_text" class="form-control" rows="5" maxlength="1000" required oninput="document.getElementById('fbc').innerText = this.value.length + '/1000'"></textarea>
+    </div>
+    <div class="text-center">
+      <button class="btn btn-primary" type="submit"><i class="bi bi-send"></i> Send Feedback</button>
+    </div>
+  </form>
+</div>
+
+{% if feedbacks %}
+<h3 class="mt-4 mb-2">Your Past Feedback</h3>
+<div class="grid-2">
+  {% for f in feedbacks %}
+    <div class="card flat" style="padding:18px">
+      <div class="flex-between"><span style="font-size:30px">
+        {% if f.emoji_rating == 'love' %}😍{% elif f.emoji_rating == 'happy' %}😊{% elif f.emoji_rating == 'neutral' %}😐{% elif f.emoji_rating == 'sad' %}😟{% elif f.emoji_rating == 'angry' %}😡{% else %}—{% endif %}
+      </span><span class="text-muted fs-sm">{{ f.feedback_date|date:"d M Y" }}</span></div>
+      <p>{{ f.feedback_text }}</p>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('#emoji-picker .emoji').forEach(e => e.addEventListener('click', () => {
+  document.querySelectorAll('#emoji-picker .emoji').forEach(x => x.classList.remove('selected'));
+  e.classList.add('selected');
+  document.getElementById('emoji-input').value = e.dataset.v;
+}));
+</script>
+{% endblock %}
